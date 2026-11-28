@@ -9,3 +9,4 @@ export {
   logSearch,
   unlogDeclare,
 } from '@/features/pick/log'
+export { planPick, rankPicks } from '@/features/pick/recommend'
