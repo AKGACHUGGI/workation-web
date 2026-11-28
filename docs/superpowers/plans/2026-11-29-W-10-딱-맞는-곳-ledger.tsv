@@ -1,0 +1,1 @@
+기준선	웹 a8e8509: pnpm test 752 통과, tsc -b 통과, lint 통과(경고만), format:check 는 W-10 계획서와 설계 문서 2개만 실패(다음 커밋에서 포맷 맞춤). 백엔드 a0fa8f1: pytest 854 통과 5 건너뜀, ruff check 와 format 통과. 기준선 실패 없음
