@@ -14,6 +14,7 @@ import {
   parseSgg,
 } from '@/features/heatmap/params'
 import type { HeatMetric } from '@/features/heatmap/types'
+import { logDeclare, unlogDeclare } from '@/features/pick'
 import { useHeatEntries } from '@/features/heatmap/useHeatEntries'
 import { usePlaceParam, useTerrainParam } from '@/features/popular/useTerrainParam'
 import { useWeights } from '@/features/popular/useWeights'
@@ -67,6 +68,15 @@ export default function HeatmapRail({ hoverId, onHover }: Props) {
     }
   }, [scope, sgg, setSearchParams])
 
+  // 추천용 기록 (W-10). 값이 바뀔 때만, 종합·시기 여유는 추천에 쓰지 않으므로 선언을 지운다
+  const changeMetric = (next: HeatMetric) => {
+    if (next !== metric) {
+      if (next === 'quiet' || next === 'peer') logDeclare({ control: 'heat_metric', value: next })
+      else unlogDeclare('heat_metric')
+    }
+    setMetric(next)
+  }
+
   const pickSigungu = (id: string) =>
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev)
@@ -85,7 +95,7 @@ export default function HeatmapRail({ hoverId, onHover }: Props) {
           scope={scope}
           onScopeChange={setScope}
           metric={metric}
-          onMetricChange={setMetric}
+          onMetricChange={changeMetric}
         />
         {scope === 'dong' && (
           <SigunguPicker regions={sigunguHeat.entries} selected={sgg} onPick={pickSigungu} />

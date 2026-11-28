@@ -4,6 +4,7 @@ import GoogleMapProvider from '@/components/map/GoogleMapProvider'
 import MapPlaceholder from '@/components/map/MapPlaceholder'
 import { useGeoQuery } from '@/features/dong/useGeoQuery'
 import { recordInterest } from '@/features/interest'
+import { logFocus } from '@/features/pick'
 import BackToAllButton from '@/features/explore/components/BackToAllButton'
 import ExploreMap from '@/features/explore/components/ExploreMap'
 import DongPanel from '@/features/explore/components/panel/DongPanel'
@@ -132,7 +133,11 @@ export default function ExplorePage() {
             geo={geo.data}
             hoveredDong={hoveredDong}
             selectedDong={s.dong}
-            onPickSigungu={s.openSigungu}
+            onPickSigungu={(id) => {
+              // 추천용 기록 (W-10). URL 로 들어온 sgg 는 이 경로를 지나지 않는다
+              logFocus('region_focus', id)
+              s.openSigungu(id)
+            }}
             onPickDong={(id) => s.openDong(id)}
             onHoverDong={setHoveredDong}
             camera={camera}

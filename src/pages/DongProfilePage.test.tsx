@@ -3,6 +3,7 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useNavigate } from 'react-router-dom'
 import { recordInterest } from '@/features/interest'
+import { logFocus } from '@/features/pick'
 import { DONG_ITEMS_2025_10 } from '@/mocks/tier/dong-2025-10'
 import renderWithRouter from '@/test/renderWithRouter'
 import DongProfilePage from '@/pages/DongProfilePage'
@@ -10,6 +11,15 @@ import DongProfilePage from '@/pages/DongProfilePage'
 vi.mock('@/features/interest', async (orig) => ({
   ...(await orig<typeof import('@/features/interest')>()),
   recordInterest: vi.fn(),
+}))
+
+vi.mock('@/features/pick', async (orig) => ({
+  ...(await orig<typeof import('@/features/pick')>()),
+  logSearch: vi.fn(),
+  editSearches: vi.fn(),
+  logDeclare: vi.fn(),
+  unlogDeclare: vi.fn(),
+  logFocus: vi.fn(),
 }))
 
 beforeAll(() => {
@@ -119,4 +129,20 @@ describe('DongProfilePage', () => {
     // @ts-expect-error jsdom 에는 없는 메서드를 테스트에서만 붙였다
     delete Element.prototype.scrollIntoView
   }, 20_000)
+})
+
+describe('DongProfilePage 추천용 기록', () => {
+  beforeEach(() => vi.mocked(logFocus).mockClear())
+
+  it('비교 링크를 누르면 그 동의 compare_add 를 남긴다', async () => {
+    renderWithRouter(<DongProfilePage />, {
+      route: `/dongs/${GEOJIN}?month=2025-10`,
+      path: '/dongs/:dongId',
+    })
+    const link = await screen.findByRole('link', { name: /다른 동네와 나란히 비교하기/ })
+    expect(logFocus).not.toHaveBeenCalledWith('compare_add', expect.anything())
+    await userEvent.click(link)
+    expect(logFocus).toHaveBeenCalledWith('compare_add', GEOJIN)
+    expect(vi.mocked(logFocus).mock.calls.filter(([k]) => k === 'compare_add')).toHaveLength(1)
+  }, 10_000)
 })

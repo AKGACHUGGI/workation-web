@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { recordInterest } from '@/features/interest'
+import { editSearches, logSearch } from '@/features/pick'
 import { applyIntentToParams, removeIntentAxis } from '@/features/search/applyIntent'
 import type { IntentAxis, SearchIntent } from '@/features/search/types'
 import { useSearchParse } from '@/features/search/useSearchParse'
@@ -41,6 +42,15 @@ export function useSearchIntent() {
               month: result.month ?? null,
             },
           })
+          // 추천용 기록 (W-10). 연간은 특정 달이 아니므로 null, traits 가 없는 옛 응답은 모두 false
+          logSearch({
+            q: text,
+            month: result.month === 'annual' ? null : (result.month ?? null),
+            traits: result.traits ?? { quiet: false, lively: false, peer: false },
+            terrain: result.terrain ?? [],
+            place: result.place ?? [],
+            stay: result.stay ?? null,
+          })
         }
       },
     })
@@ -55,6 +65,8 @@ export function useSearchIntent() {
   }, [])
 
   const removeTag = (axis: IntentAxis, label: string) => {
+    // 지운 칩의 축 전체를 같은 q 의 검색 기록에서도 뺀다 (설계 R5)
+    editSearches(q, { axis })
     setSearchParams((prev) => removeIntentAxis(axis, prev))
     setIntent((cur) => {
       if (!cur) return cur
@@ -64,6 +76,8 @@ export function useSearchIntent() {
   }
 
   const clear = () => {
+    // URL 을 지우기 전의 q 로 부른다
+    editSearches(q, { axis: 'all' })
     setIntent(null)
     setNoResult(false)
     setSearchParams((prev) => {
