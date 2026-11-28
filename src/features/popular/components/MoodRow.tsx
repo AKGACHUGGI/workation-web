@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router-dom'
 import Chip from '@/components/ui/Chip'
+import { editSearches, logDeclare, unlogDeclare } from '@/features/pick'
 import { PRESET_LABEL } from '@/features/metric/constants'
 import { PRESET_KEYS } from '@/features/metric/types'
 import type { PresetKey } from '@/features/metric/types'
@@ -12,9 +13,24 @@ import CustomMetricToggles from '@/features/tier/components/CustomMetricToggles'
  */
 export default function MoodRow() {
   const { mood, selected, setSelected } = useWeights()
-  const [, setSearchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
 
-  const choose = (p: PresetKey) =>
+  /** 추천용 기록 (W-10, 설계 R4·R6). 직접 설정을 끄는 것은 기록을 건드리지 않는다 */
+  const record = (p: PresetKey) => {
+    if (mood === p) {
+      if (p === 'custom') return
+      unlogDeclare('mood', p)
+      const q = searchParams.get('q')
+      if (q) editSearches(q, { axis: 'preset' })
+    } else if (p === 'custom') {
+      unlogDeclare('mood')
+    } else {
+      logDeclare({ control: 'mood', value: p })
+    }
+  }
+
+  const choose = (p: PresetKey) => {
+    record(p)
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev)
       if (mood === p) {
@@ -26,6 +42,7 @@ export default function MoodRow() {
       }
       return next
     })
+  }
 
   return (
     <div className="flex flex-col items-center gap-3 pt-4">

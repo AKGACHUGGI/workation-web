@@ -15,6 +15,8 @@ import { useCompareList } from '@/features/compare/useCompareList'
 import { fetchDong } from '@/features/dong/api'
 import { dongKeys } from '@/features/dong/queryKeys'
 import type { DayGroup } from '@/features/dong/types'
+import type { MonthParam } from '@/features/metric/month'
+import { logDeclare, logFocus, unlogDeclare } from '@/features/pick'
 import { useTierQuery } from '@/features/tier/useTierQuery'
 import { useMonthParam } from '@/hooks/useQueryState'
 
@@ -63,6 +65,19 @@ export default function ComparePage() {
 
   const firstTwins = details[0]?.data?.quieterTwins
 
+  // 추천용 기록 (W-10). 사용자가 고른 달·동만 남기고, URL 로 들어온 목록은 남기지 않는다 (설계 R1)
+  const changeMonth = (next: MonthParam) => {
+    if (next !== month) {
+      if (next === 'annual') unlogDeclare('month')
+      else logDeclare({ control: 'month', value: next })
+    }
+    setMonth(next)
+  }
+  const pick = (id: string) => {
+    logFocus('compare_add', id)
+    add(id)
+  }
+
   return (
     <PageContainer className="flex flex-col gap-6 py-8">
       <header className="flex items-end justify-between gap-6">
@@ -74,7 +89,7 @@ export default function ComparePage() {
         </div>
         {/* 요일 토글은 카드마다 두지 않고 여기서 모든 열 곡선을 한 번에 바꾼다 */}
         <div className="flex flex-col items-end gap-3">
-          <MonthPicker value={month} onChange={setMonth} />
+          <MonthPicker value={month} onChange={changeMonth} />
           <Segmented
             variant="surface"
             ariaLabel="요일 구분"
@@ -124,7 +139,7 @@ export default function ComparePage() {
         items={tierItems ?? []}
         selectedIds={ids}
         twins={firstTwins}
-        onPick={add}
+        onPick={pick}
       />
     </PageContainer>
   )

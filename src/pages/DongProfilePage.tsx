@@ -20,6 +20,7 @@ import { useDongPollQuery } from '@/features/dong/useDongPollQuery'
 import { useDongQuery } from '@/features/dong/useDongQuery'
 import { useGeoQuery } from '@/features/dong/useGeoQuery'
 import { recordInterest, useBoost } from '@/features/interest'
+import { logFocus } from '@/features/pick'
 import { metricGrade } from '@/features/metric/score'
 import type { Grade } from '@/features/metric/types'
 import NoteSection from '@/features/region/components/NoteSection'
@@ -190,7 +191,12 @@ export default function DongProfilePage() {
             sectionCaption="투표 결과는 지표 검증·가중치 조정에 반영"
             target={{ kind: 'dongs', id: dongId, month }}
           />
-          <Link to={compareLink} className="group flex items-center justify-between pt-6 pb-2">
+          <Link
+            to={compareLink}
+            // 추천용 기록 (W-10)
+            onClick={() => logFocus('compare_add', dongId)}
+            className="group flex items-center justify-between pt-6 pb-2"
+          >
             <span className="flex flex-col gap-0.5">
               <span className="text-body-base text-text-primary font-medium group-hover:underline">
                 {DONG_COPY.compareLink}

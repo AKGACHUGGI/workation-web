@@ -4,6 +4,7 @@ import { CHAT_COPY } from '@/features/chat/copy'
 import { chatKeys } from '@/features/chat/queryKeys'
 import type { ChatErrorKind, ChatTarget, ChatThread, ChatTurn } from '@/features/chat/types'
 import { chatInterest } from '@/features/interest'
+import { logFocus } from '@/features/pick'
 
 /** api() 가 던지는 `API {status} …` 메시지에서 화면 분기를 고른다. 그 밖(네트워크·503·404)은 다시 시도 */
 export function chatErrorKind(error: unknown): ChatErrorKind {
@@ -93,6 +94,8 @@ export function useChatThread(target: ChatTarget) {
   function ask(raw: string) {
     const question = raw.trim()
     if (!question || isPending(current())) return
+    // 추천용 기록 (W-10). 질문 내용은 쓰지 않고 물었다는 사실만 남긴다 (설계 4.4절)
+    logFocus('ask', target.surface === 'dong' ? target.dongId : target.sigunguId)
     const id = `chat-${++seq}`
     update((t) => ({ ...t, turns: [...t.turns, { id, question, status: 'pending' }] }))
     void run(id, question)

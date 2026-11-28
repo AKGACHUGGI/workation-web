@@ -4,6 +4,7 @@ import PhotoThumb from '@/components/ui/PhotoThumb'
 import type { QuieterTwin } from '@/features/dong/types'
 import { METRIC_LABEL } from '@/features/metric/constants'
 import type { Grade } from '@/features/metric/types'
+import { logFocus } from '@/features/pick'
 import { useCarryLink } from '@/hooks/useCarryLink'
 
 type Props = {
@@ -18,6 +19,11 @@ export default function TwinCard({ twin, currentId, quietGrade }: Props) {
   return (
     <Link
       to={to}
+      // 추천용 기록 (W-10). 비교에 담기는 두 동 모두
+      onClick={() => {
+        logFocus('compare_add', currentId)
+        logFocus('compare_add', twin.id)
+      }}
       className="bg-bg-surface shadow-float hover:shadow-float flex flex-col gap-3 rounded-xl p-3 transition hover:-translate-y-0.5"
     >
       <PhotoThumb photoUrl={twin.photoUrl} alt={`${twin.name} 사진`} />

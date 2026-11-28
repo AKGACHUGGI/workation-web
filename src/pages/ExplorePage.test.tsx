@@ -1,7 +1,9 @@
+import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { recordInterest } from '@/features/interest'
+import { logFocus } from '@/features/pick'
 import ExplorePage from '@/pages/ExplorePage'
 import renderWithRouter from '@/test/renderWithRouter'
 import { YEONGOK_ID } from '@/test/fixtures/explore'
@@ -9,6 +11,33 @@ import { YEONGOK_ID } from '@/test/fixtures/explore'
 vi.mock('@/features/interest', async (orig) => ({
   ...(await orig<typeof import('@/features/interest')>()),
   recordInterest: vi.fn(),
+}))
+
+vi.mock('@/features/pick', async (orig) => ({
+  ...(await orig<typeof import('@/features/pick')>()),
+  logSearch: vi.fn(),
+  editSearches: vi.fn(),
+  logDeclare: vi.fn(),
+  unlogDeclare: vi.fn(),
+  logFocus: vi.fn(),
+}))
+
+// 테스트 환경은 지도 키가 비어 있어 ExploreMap 이 그려지지 않는다.
+// 지도 자리에 안내(fallback)와 함께 onPickSigungu('51150') 을 부르는 버튼 하나짜리 대역을 그린다
+vi.mock('@/components/map/GoogleMapProvider', () => ({
+  default: ({ fallback, children }: { fallback: ReactNode; children: ReactNode }) => (
+    <>
+      {fallback}
+      {children}
+    </>
+  ),
+}))
+vi.mock('@/features/explore/components/ExploreMap', () => ({
+  default: ({ onPickSigungu }: { onPickSigungu: (id: string) => void }) => (
+    <button type="button" onClick={() => onPickSigungu('51150')}>
+      지도 강릉시
+    </button>
+  ),
 }))
 
 const location = () => screen.getByTestId('location').textContent
@@ -86,5 +115,24 @@ describe('ExplorePage', () => {
       target: YEONGOK_ID,
       payload: { sigunguId: '51150', snapshot: null },
     })
+  })
+})
+
+describe('ExplorePage 추천용 기록', () => {
+  beforeEach(() => vi.mocked(logFocus).mockClear())
+
+  it('지도에서 시군구를 누르면 region_focus 를 남긴다', async () => {
+    const user = userEvent.setup()
+    renderWithRouter(<ExplorePage />, { route: '/explore' })
+    await user.click(screen.getByRole('button', { name: '지도 강릉시' }))
+    expect(logFocus).toHaveBeenCalledTimes(1)
+    expect(logFocus).toHaveBeenCalledWith('region_focus', '51150')
+    expect(location()).toBe('/explore?sgg=51150')
+  })
+
+  it('URL 의 sgg 로 떠도 region_focus 를 남기지 않는다', async () => {
+    renderWithRouter(<ExplorePage />, { route: '/explore?sgg=51150' })
+    await screen.findByRole('group', { name: '강릉시 지식그래프' }, { timeout: 3000 })
+    expect(logFocus).not.toHaveBeenCalledWith('region_focus', expect.anything())
   })
 })
