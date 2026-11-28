@@ -3,3 +3,4 @@ T1	24753ffc84c7cfac93dca754d5e964a4996b0fc1	workation-backend feat/pick-api. pyt
 T2	f8ffca6806b541fa0b611d31af61a755e78cb6b4	task/pick-T2 182d718 머지. pnpm test 770 통과, tsc -b, lint, format:check 통과
 T3	3375b0fca40b5bf753bd74e99241ce0bdbe19bc7	task/pick-T3 e081e24 머지. pnpm test 798 통과(시나리오 S1~S17 포함), tsc -b, lint, format:check 통과
 T4	63e188bc2eed608494bb087380e6b139c83f8120	task/pick-T4 dd3d075 머지. T3 과 합친 뒤 pnpm test 831 통과, tsc -b, lint, format:check, build 통과
+T5	3f915f2427e849259b0466a6b992b1868d9a102f	task/pick-T5 4251db3 머지. pnpm test 849 통과, tsc -b, lint, format:check, build 통과
