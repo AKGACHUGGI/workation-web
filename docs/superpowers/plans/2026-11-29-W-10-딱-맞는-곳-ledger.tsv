@@ -1,2 +1,3 @@
 기준선	웹 a8e8509: pnpm test 752 통과, tsc -b 통과, lint 통과(경고만), format:check 는 W-10 계획서와 설계 문서 2개만 실패(다음 커밋에서 포맷 맞춤). 백엔드 a0fa8f1: pytest 854 통과 5 건너뜀, ruff check 와 format 통과. 기준선 실패 없음
 T1	24753ffc84c7cfac93dca754d5e964a4996b0fc1	workation-backend feat/pick-api. pytest 856 통과 5 건너뜀, ruff check 와 format 통과
+T2	f8ffca6806b541fa0b611d31af61a755e78cb6b4	task/pick-T2 182d718 머지. pnpm test 770 통과, tsc -b, lint, format:check 통과
