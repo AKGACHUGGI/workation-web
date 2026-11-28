@@ -1,4 +1,4 @@
-import { Compass, FileText, House, Map, Trophy } from 'lucide-react'
+import { Compass, FileText, House, Map, Sparkles, Trophy } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 export type NavItem = {
@@ -9,7 +9,8 @@ export type NavItem = {
 }
 
 /**
- * Figma Web/NavbarV2 제품 탭 3개 (지역 찾기 → 랭킹 → 동네 고르기) + 지도 탐색(W-09) + 리포트(W-06).
+ * Figma Web/NavbarV2 제품 탭 3개 (지역 찾기 → 랭킹 → 동네 고르기) + 지도 탐색(W-09) + 딱 맞는 곳(W-10) + 리포트(W-06).
+ * 여행자용 탭을 앞에 모으고 지자체용 리포트를 끝에 둔다.
  * 리포트는 /reports 로 들어가 첫 시군구로 넘어간다 (router.tsx). 어느 시군구를 보든 탭이 활성.
  */
 export const NAV_ITEMS: NavItem[] = [
@@ -17,5 +18,6 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/tier', label: '랭킹', icon: Trophy },
   { to: '/compare', label: '동네 고르기', icon: House },
   { to: '/explore', label: '지도 탐색', icon: Compass },
+  { to: '/pick', label: '딱 맞는 곳', icon: Sparkles },
   { to: '/reports', label: '리포트', icon: FileText },
 ]

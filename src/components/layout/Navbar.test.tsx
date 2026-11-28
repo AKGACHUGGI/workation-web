@@ -20,7 +20,7 @@ describe('Navbar (Figma Web/NavbarV2)', () => {
     expect(screen.getByRole('link', { name: '랭킹' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('link', { name: '지역 찾기' })).not.toHaveAttribute('aria-current')
   })
-  it('제품 탭은 지역 찾기·랭킹·동네 고르기·지도 탐색·리포트 5개이고 워케이션 노트 탭은 없다', () => {
+  it('제품 탭은 지역 찾기·랭킹·동네 고르기·지도 탐색·딱 맞는 곳·리포트 6개이고 워케이션 노트 탭은 없다', () => {
     renderWithRouter(<Navbar />, { route: '/tier' })
     const nav = screen.getByRole('navigation', { name: '주 메뉴' })
     const tabs = within(nav).getAllByRole('link')
@@ -29,6 +29,7 @@ describe('Navbar (Figma Web/NavbarV2)', () => {
       '랭킹',
       '동네 고르기',
       '지도 탐색',
+      '딱 맞는 곳',
       '리포트',
     ])
     expect(screen.queryByRole('link', { name: /워케이션 노트/ })).not.toBeInTheDocument()
