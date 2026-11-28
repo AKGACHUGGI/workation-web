@@ -25,6 +25,7 @@ export type TierItem = {
   inherited: MetricKey[] // 상위 단위 값을 물려받은 지표. dong → ['overnight'], sigungu → []
   terrain: Terrain[] // 지형(수동 관리). 행정동은 소속 시군구 값. W-01 지형 필터가 쓴다
   placeTags?: PlaceTag[] // 지형 외 장소 태그. 행정동은 소속 시군구 값
+  dongTags?: (Terrain | PlaceTag)[] // 행정동 자체 태그(지형과 장소 태그). scope=dong 에만 있다. 없으면 []
 }
 
 /** 등급 계산 기준. selected 는 직접 설정에서 고르지 않은 지표를 흐리게 표시할 때만 쓴다 */
