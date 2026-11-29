@@ -159,6 +159,14 @@ describe('PickPage', () => {
     expect(compareAdds(top)).toBe(0)
   })
 
+  it('추천이 0곳이면 안내를 보여 준다', async () => {
+    seedSearch()
+    fetchTier.mockImplementation(async (month: string) => tierResponse(month, []))
+    render()
+    expect(await screen.findByTestId('pick-guide')).toBeInTheDocument()
+    expect(screen.queryAllByTestId('pick-card')).toHaveLength(0)
+  })
+
   it('mock 모드에서 검색 한 번 뒤 카드 3장이 나온다', async () => {
     seedSearch()
     fetchTier.mockImplementation(async (month: Parameters<typeof getTierMock>[0], scope) =>

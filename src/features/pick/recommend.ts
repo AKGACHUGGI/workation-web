@@ -226,7 +226,11 @@ export function rankPicks(
 ): PickResult {
   const d = readDecls(input.events, input.now, plan.month)
   const byId = new Map(dongs.map((x) => [x.id, x]))
-  const focus = readFocus(input, new Map(dongs.map((x) => [x.id, x.sigunguId])))
+  // 시군구를 알 수 없는 동(sigunguId 가 빈 문자열)은 시군구 무게와 좁히기에서 뺀다 (7절)
+  const focus = readFocus(
+    input,
+    new Map(dongs.filter((x) => x.sigunguId !== '').map((x) => [x.id, x.sigunguId])),
+  )
 
   // 7.4절 3: 내용 있는 선언이 없을 때만, 한 시군구의 몫이 NARROW_SHARE 이상이면 좁힌다
   let sigunguId: string | null = null

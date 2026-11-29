@@ -29,7 +29,7 @@ vi.mock('@/features/pick/recommend', async () => {
   return { ...actual, rankPicks: vi.fn(actual.rankPicks) }
 })
 
-import { getPickEvents } from '@/features/pick/log'
+import { editSearches, getPickEvents } from '@/features/pick/log'
 import { rankPicks } from '@/features/pick/recommend'
 import { usePick } from '@/features/pick/usePick'
 
@@ -262,5 +262,45 @@ describe('usePick', () => {
     const known = new Set(FIXTURE_DONGS.map((d) => d.id))
     expect(ids.every((id) => known.has(id))).toBe(true)
     expect(ids).toEqual(before)
+  })
+  it('검색 조건을 지우면 다시 계산하고 달도 바뀐다', async () => {
+    // 11월 바닷가 검색으로 결과를 고정한다
+    const coastNov: PickEvent = {
+      kind: 'search',
+      payload: {
+        q: '조용한 바닷가 11월',
+        month: '2025-11',
+        traits: { quiet: true, lively: false, peer: false },
+        terrain: ['coast'],
+        place: [],
+        stay: null,
+      },
+      at: Date.now(),
+    }
+    localStorage.setItem(PICK_KEY, JSON.stringify({ events: [coastNov] }))
+    const first = mount()
+    await pickedIds(first)
+    const v1 = first.result.current
+    expect(v1.status === 'pick' && v1.month).toBe('2025-11')
+    first.unmount()
+    const calls = vi.mocked(rankPicks).mock.calls.length
+    // 홈에서 해안 칩과 달 칩을 지운 것과 같다. 건수와 at 은 그대로다
+    editSearches('조용한 바닷가 11월', { axis: 'terrain', value: 'coast' })
+    editSearches('조용한 바닷가 11월', { axis: 'month' })
+    const again = mount()
+    await pickedIds(again)
+    const v2 = again.result.current
+    expect(v2.status === 'pick' && v2.month).toBe('2025-12')
+    expect(vi.mocked(rankPicks).mock.calls.length).toBeGreaterThan(calls)
+    expect(storedResult().month).toBe('2025-12')
+  })
+
+  it('그 달 응답이 비어 추천이 0곳이면 안내이고 결과를 고정하지 않는다', async () => {
+    seedSearch()
+    fetchTier.mockImplementation(async (month: string) => tierResponse(month, []))
+    const view = mount()
+    await waitFor(() => expect(fetchTier).toHaveBeenCalled())
+    await waitFor(() => expect(view.result.current.status).toBe('guide'))
+    expect(sessionStorage.getItem(RESULT_KEY)).toBeNull()
   })
 })
