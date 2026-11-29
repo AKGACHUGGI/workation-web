@@ -7,12 +7,21 @@ vi.mock('@/features/chat/api', () => ({ postChat: vi.fn() }))
 vi.mock('@/features/interest', () => ({
   chatInterest: () => ({ metric: { quiet: 1 }, terrain: {}, recent: ['5115066500'] }),
 }))
+vi.mock('@/features/pick', async (orig) => ({
+  ...(await orig<typeof import('@/features/pick')>()),
+  logSearch: vi.fn(),
+  editSearches: vi.fn(),
+  logDeclare: vi.fn(),
+  unlogDeclare: vi.fn(),
+  logFocus: vi.fn(),
+}))
 
 import { postChat } from '@/features/chat/api'
 import { chatKeys } from '@/features/chat/queryKeys'
 import type { ChatResponse } from '@/features/chat/types'
 import { chatErrorKind, useChatThread } from '@/features/chat/useChatThread'
 import { NotFoundError } from '@/lib/errors'
+import { logFocus } from '@/features/pick'
 
 const mocked = vi.mocked(postChat)
 const A = '5115025000'
@@ -237,5 +246,41 @@ describe('useChatThread 시군구', () => {
         ],
       }),
     )
+  })
+})
+
+describe('useChatThread 추천용 기록', () => {
+  beforeEach(() => vi.mocked(logFocus).mockClear())
+
+  it('질문을 보내면 그 대상의 ask 를 남긴다', async () => {
+    mocked.mockResolvedValue(reply('답'))
+    const { result } = setup(A)
+    await act(async () => result.current.ask('이 동네 조용해?'))
+    expect(logFocus).toHaveBeenCalledTimes(1)
+    expect(logFocus).toHaveBeenCalledWith('ask', A)
+
+    vi.mocked(logFocus).mockClear()
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const Wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    )
+    const region = renderHook(
+      () => useChatThread({ surface: 'region', sigunguId: '45111', month: '2025-10' }),
+      { wrapper: Wrapper },
+    )
+    await act(async () => region.result.current.ask('조용한 동네 어디야?'))
+    expect(logFocus).toHaveBeenCalledTimes(1)
+    expect(logFocus).toHaveBeenCalledWith('ask', '45111')
+  })
+
+  it('빈 질문은 ask 를 남기지 않는다', async () => {
+    mocked.mockReturnValue(new Promise(() => {}))
+    const { result } = setup(A)
+    await act(async () => result.current.ask('   '))
+    expect(logFocus).not.toHaveBeenCalled()
+    // 대기 중이라 무시된 질문도 남기지 않는다
+    await act(async () => result.current.ask('하나'))
+    await act(async () => result.current.ask('둘'))
+    expect(logFocus).toHaveBeenCalledTimes(1)
   })
 })

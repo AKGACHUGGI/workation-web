@@ -6,6 +6,7 @@ import DongRow from '@/features/region/components/DongRow'
 import type { FavoriteDong } from '@/features/me/types'
 import { useRemoveFavoriteWithUndo } from '@/features/me/useRemoveFavoriteWithUndo'
 import { metricGrade } from '@/features/metric/score'
+import { logFocus } from '@/features/pick'
 import { useCarryLink } from '@/hooks/useCarryLink'
 
 type Props = { dongs: FavoriteDong[] }
@@ -36,6 +37,8 @@ export default function FavoriteDongs({ dongs }: Props) {
               {canCompare ? (
                 <Link
                   to={compareHref}
+                  // 추천용 기록 (W-10). 비교에 넘기는 동 전부
+                  onClick={() => selected.forEach((id) => logFocus('compare_add', id))}
                   className="bg-brand-primary text-body-sm text-text-on-brand rounded-lg px-4 py-2"
                 >
                   비교하기

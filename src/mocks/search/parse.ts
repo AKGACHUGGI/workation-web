@@ -6,6 +6,7 @@ const FIXED: Record<string, SearchIntent> = {
     month: '2025-11',
     preset: 'quiet',
     terrain: ['coast'],
+    traits: { quiet: true, lively: false, peer: false },
     tags: [
       { axis: 'month', label: '11월' },
       { axis: 'preset', label: '조용한 곳' },
@@ -17,6 +18,7 @@ const FIXED: Record<string, SearchIntent> = {
     terrain: ['coast'],
     stay: 'month',
     peer: true,
+    traits: { quiet: false, lively: true, peer: true },
     tags: [
       { axis: 'preset', label: '활기 있는 곳' },
       { axis: 'terrain', label: '해안' },
@@ -28,6 +30,7 @@ const FIXED: Record<string, SearchIntent> = {
     month: '2025-04',
     place: ['surf'],
     stay: 'two_weeks',
+    traits: { quiet: false, lively: false, peer: false },
     tags: [
       { axis: 'month', label: '4월' },
       { axis: 'place', label: '서핑' },
@@ -37,6 +40,7 @@ const FIXED: Record<string, SearchIntent> = {
   [DEMO_SENTENCE]: {
     month: '2025-10',
     preset: 'quiet',
+    traits: { quiet: true, lively: false, peer: false },
     tags: [
       { axis: 'month', label: '10월' },
       { axis: 'preset', label: '조용한 곳' },

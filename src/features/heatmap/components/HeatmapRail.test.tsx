@@ -1,8 +1,21 @@
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { editSearches, logDeclare, logFocus, logSearch, unlogDeclare } from '@/features/pick'
 import renderWithRouter from '@/test/renderWithRouter'
 import HeatmapRail from '@/features/heatmap/components/HeatmapRail'
+
+vi.mock('@/features/pick', async (orig) => ({
+  ...(await orig<typeof import('@/features/pick')>()),
+  logSearch: vi.fn(),
+  editSearches: vi.fn(),
+  logDeclare: vi.fn(),
+  unlogDeclare: vi.fn(),
+  logFocus: vi.fn(),
+}))
+
+const pickFns = [logSearch, editSearches, logDeclare, unlogDeclare, logFocus]
+const pickCalls = () => pickFns.reduce((n, f) => n + vi.mocked(f).mock.calls.length, 0)
 
 vi.mock('@/features/tier/api', () => ({
   fetchTier: async (month: string, scope: string) => {
@@ -69,5 +82,24 @@ describe('HeatmapRail (키 없음 → 플레이스홀더)', () => {
     })
     await screen.findByRole('link', { name: '양양군 54' })
     expect(screen.queryByRole('group', { name: '시군구 선택' })).not.toBeInTheDocument()
+  })
+})
+
+describe('HeatmapRail 추천용 기록', () => {
+  beforeEach(() => pickFns.forEach((f) => vi.mocked(f).mockClear()))
+
+  it('히트맵 지표를 또래로 바꾸면 heat_metric 선언을 남기고, 종합으로 바꾸면 지운다', async () => {
+    renderWithRouter(<HeatmapRail hoverId={null} onHover={() => {}} />, {
+      route: '/?month=2025-10&preset=quiet',
+    })
+    await screen.findByRole('link', { name: '양양군 54' })
+    expect(pickCalls()).toBe(0)
+    await userEvent.click(screen.getByRole('button', { name: '또래 밀도' }))
+    expect(logDeclare).toHaveBeenCalledTimes(1)
+    expect(logDeclare).toHaveBeenCalledWith({ control: 'heat_metric', value: 'peer' })
+    await userEvent.click(screen.getByRole('button', { name: '종합' }))
+    expect(unlogDeclare).toHaveBeenCalledTimes(1)
+    expect(unlogDeclare).toHaveBeenCalledWith('heat_metric')
+    expect(pickCalls()).toBe(2)
   })
 })
