@@ -19,7 +19,7 @@ export const PLACE_TAGS = [
 ] as const
 export type PlaceTag = (typeof PLACE_TAGS)[number]
 
-export const POPULAR_SORTS = ['favorites', 'views', 'score'] as const
+export const POPULAR_SORTS = ['score', 'favorites', 'views'] as const
 export type PopularSort = (typeof POPULAR_SORTS)[number]
 
 /** GET /api/regions/popular?month= 의 항목 (12개 전부, 정렬 없음) */

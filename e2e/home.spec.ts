@@ -1,15 +1,15 @@
 import { expect, test } from '@playwright/test'
 
 test.describe('W-01 탐색(홈) — mock, 지도 키 없음', () => {
-  test('진입: 인기 지역 12곳, 첫 카드 고성군 즐겨찾기 1위, 분위기 없음 → 히트맵 플레이스홀더에 양양군 51', async ({
+  test('진입: 인기 지역 12곳, 첫 카드 전주시 종합 1위, 분위기 없음 → 히트맵 플레이스홀더에 양양군 51', async ({
     page,
   }) => {
     await page.goto('/?month=2025-10')
     await expect(page.getByRole('heading', { name: '인기 지역 12곳' })).toBeVisible()
     // 히트맵 패널도 /regions/ 링크를 그리므로 카드 그리드로 범위를 좁힌다
     const cards = page.getByTestId('popular-grid').getByRole('link')
-    await expect(cards.first()).toContainText('고성군')
-    await expect(cards.first()).toContainText('즐겨찾기 1위')
+    await expect(cards.first()).toContainText('전주시')
+    await expect(cards.first()).toContainText('종합 1위')
     // 분위기를 안 고르면 지표 5개 같은 가중치 (조용한 곳이면 54)
     await expect(
       page.getByRole('group', { name: '분위기' }).getByRole('button', { pressed: true }),
