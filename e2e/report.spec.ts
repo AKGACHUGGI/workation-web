@@ -1,6 +1,73 @@
 import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+
+/** mock 세션을 미리 채워 로그인한 상태로 시작한다 (src/mocks/auth/session.ts 의 시작값) */
+async function seedSession(page: Page, isGov: boolean) {
+  await page.addInitScript((gov) => {
+    localStorage.setItem(
+      'workation.mock.session',
+      JSON.stringify({
+        id: 'u_1',
+        nickname: '두이',
+        initial: '두',
+        provider: 'kakao',
+        emailMasked: 'du***@kakao.com',
+        needsOnboarding: false,
+        createdAt: '2025-03-14T00:00:00+09:00',
+        ageGroup: '30s',
+        isGov: gov,
+      }),
+    )
+  }, isGov)
+}
+
+test.describe('W-06 리포트는 지자체 소속에게만', () => {
+  test('비로그인: 메뉴에 리포트가 없고, 주소로 들어오면 안내만 보인다', async ({ page }) => {
+    await page.goto('/reports/51820')
+    await expect(page.getByTestId('gov-only-notice')).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      '지자체 소속 사용자용 화면이에요',
+    )
+    await expect(page.getByText('35 %')).toHaveCount(0)
+    await expect(
+      page.getByRole('navigation', { name: '주 메뉴' }).getByRole('link', { name: '리포트' }),
+    ).toHaveCount(0)
+  })
+
+  test('일반 사용자가 마이페이지에서 지자체 소속을 켜면 리포트 탭이 생기고 열린다', async ({
+    page,
+  }) => {
+    await seedSession(page, false)
+    await page.goto('/me?month=2025-10')
+    const nav = page.getByRole('navigation', { name: '주 메뉴' })
+    await expect(nav.getByRole('link', { name: '리포트' })).toHaveCount(0)
+    await page.getByRole('switch', { name: '지자체 소속' }).click()
+    await nav.getByRole('link', { name: '리포트' }).click()
+    await expect(page).toHaveURL(/\/reports\/51820/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('지자체 진단 리포트')
+  })
+
+  test('가입할 때 지자체 소속을 고르면 리포트 탭이 보인다', async ({ page }) => {
+    await page.goto('/regions/51820?month=2025-10')
+    const nav = page.getByRole('navigation', { name: '주 메뉴' })
+    await page.getByRole('button', { name: '이 지역 즐겨찾기' }).click()
+    await page.getByRole('button', { name: '카카오로 시작하기' }).click()
+    const onboarding = page.getByRole('dialog', { name: '거의 다 됐어요' })
+    await onboarding.getByRole('option', { name: '30대' }).click()
+    await onboarding.getByRole('checkbox', { name: '지자체 소속이에요' }).check()
+    await onboarding.getByRole('checkbox', { name: /이용약관/ }).check()
+    await onboarding.getByRole('checkbox', { name: /개인정보 처리방침/ }).check()
+    await onboarding.getByRole('button', { name: '시작하기' }).click()
+    await expect(onboarding).toBeHidden()
+    await expect(nav.getByRole('link', { name: '리포트' })).toBeVisible()
+  })
+})
 
 test.describe('W-06 지자체 진단 리포트', () => {
+  test.beforeEach(async ({ page }) => {
+    await seedSession(page, true)
+  })
+
   test('진입: 고성군 카드 값과 순위표 강조', async ({ page }) => {
     await page.goto('/reports/51820')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('지자체 진단 리포트')

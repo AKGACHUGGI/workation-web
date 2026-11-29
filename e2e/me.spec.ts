@@ -4,8 +4,9 @@ async function loginViaMock(page: import('@playwright/test').Page) {
   await page.getByRole('button', { name: '카카오로 시작하기' }).click()
   await expect(page.getByRole('dialog', { name: '거의 다 됐어요' })).toBeVisible()
   await page.getByRole('option', { name: '30대' }).click()
-  await page.getByRole('checkbox').nth(0).check()
-  await page.getByRole('checkbox').nth(1).check()
+  // 지자체 소속 체크박스가 앞에 있으므로 약관은 이름으로 찾는다
+  await page.getByRole('checkbox', { name: /이용약관/ }).check()
+  await page.getByRole('checkbox', { name: /개인정보 처리방침/ }).check()
   await page.getByRole('button', { name: '시작하기' }).click()
 }
 

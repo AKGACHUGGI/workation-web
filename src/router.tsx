@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate, useLocation } from 'react-router-dom'
 import RootLayout from '@/components/RootLayout'
+import GovOnly from '@/features/report/components/GovOnly'
 import { SIGUNGU_IDS } from '@/features/report/sigungu'
 import ComparePage from '@/pages/ComparePage'
 import DongProfilePage from '@/pages/DongProfilePage'
@@ -30,8 +31,24 @@ export const router = createBrowserRouter([
       { path: 'regions/:sggId', element: <RegionDetailPage />, errorElement: <NotFoundPage /> }, // W-03
       { path: 'dongs/:dongId', element: <DongProfilePage />, errorElement: <NotFoundPage /> }, // W-04
       { path: 'compare', element: <ComparePage /> }, // W-05
-      { path: 'reports', element: <ReportIndexRedirect /> }, // 상단 메뉴의 리포트 탭
-      { path: 'reports/:sggId', element: <ReportPage />, errorElement: <NotFoundPage /> }, // W-06
+      // 리포트는 지자체 소속 사용자만 본다. 그 밖에는 안내 화면 (GovOnly)
+      {
+        path: 'reports',
+        element: (
+          <GovOnly>
+            <ReportIndexRedirect />
+          </GovOnly>
+        ),
+      }, // 상단 메뉴의 리포트 탭
+      {
+        path: 'reports/:sggId',
+        element: (
+          <GovOnly>
+            <ReportPage />
+          </GovOnly>
+        ),
+        errorElement: <NotFoundPage />,
+      }, // W-06
       { path: 'me', element: <MyPage /> }, // W-08
       { path: 'explore', element: <ExplorePage /> }, // W-09
       { path: 'pick', element: <PickPage /> }, // W-10

@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import ConfirmModal from '@/components/ui/ConfirmModal'
+import Toggle from '@/components/ui/Toggle'
 import { useToast } from '@/components/ui/toast/useToast'
-import { deleteMe, logout } from '@/features/auth/api'
-import { PROVIDER_LABEL } from '@/features/auth/types'
+import { deleteMe, logout, patchMe } from '@/features/auth/api'
+import { authKeys } from '@/features/auth/queryKeys'
+import { PROVIDER_LABEL, isGovUser } from '@/features/auth/types'
 import type { Me } from '@/features/auth/types'
 import MePanel from '@/features/me/components/MePanel'
 import { ME_COPY } from '@/features/me/copy'
@@ -32,6 +34,19 @@ export default function AccountSection({ me, summary }: Props) {
       show(ME_COPY.loggedOut)
     } catch {
       show(ME_COPY.logoutFailed)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  /** 지자체 소속을 켜고 끈다. 켜면 상단 메뉴에 리포트가 생긴다 */
+  async function handleGov(next: boolean) {
+    setBusy(true)
+    try {
+      queryClient.setQueryData(authKeys.me, await patchMe({ isGov: next }))
+      show(next ? ME_COPY.govOn : ME_COPY.govOff)
+    } catch {
+      show(ME_COPY.govFailed)
     } finally {
       setBusy(false)
     }
@@ -74,6 +89,14 @@ export default function AccountSection({ me, summary }: Props) {
           </div>
         ))}
       </dl>
+      <Toggle
+        id="account-gov"
+        label="지자체 소속"
+        description="켜면 상단 메뉴에 지자체용 리포트가 보여요"
+        checked={isGovUser(me)}
+        onChange={handleGov}
+        disabled={busy}
+      />
       <div className="flex gap-2">
         <button type="button" onClick={handleLogout} disabled={busy} className={GHOST}>
           로그아웃

@@ -18,7 +18,12 @@ export async function fetchMe(): Promise<Me | null> {
   }
 }
 
-export type PatchMeBody = { nickname?: string; agreedAt?: string; ageGroup?: AgeGroup }
+export type PatchMeBody = {
+  nickname?: string
+  agreedAt?: string
+  ageGroup?: AgeGroup
+  isGov?: boolean
+}
 
 export async function patchMe(body: PatchMeBody): Promise<Me> {
   if (isMock) {
@@ -30,6 +35,7 @@ export async function patchMe(body: PatchMeBody): Promise<Me> {
       nickname,
       initial: nickname.slice(0, 1),
       ageGroup: body.ageGroup ?? cur.ageGroup,
+      isGov: body.isGov ?? cur.isGov,
       needsOnboarding: body.agreedAt ? false : cur.needsOnboarding,
     }
     mockSession.set(next)

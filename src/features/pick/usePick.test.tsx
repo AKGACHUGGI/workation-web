@@ -46,6 +46,7 @@ const ME: Me = {
   needsOnboarding: false,
   createdAt: '2025-01-01T00:00:00Z',
   ageGroup: null,
+  isGov: false,
 }
 
 function tierResponse(month: string, dongs: FixtureDong[] = FIXTURE_DONGS): TierResponse {

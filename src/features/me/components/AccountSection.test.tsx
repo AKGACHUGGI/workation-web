@@ -6,10 +6,11 @@ import { meSummaryMock } from '@/mocks/me/summary'
 
 const deleteMe = vi.fn().mockResolvedValue(undefined)
 const logout = vi.fn().mockResolvedValue(undefined)
+const patchMe = vi.fn()
 // renderWithRouter 안의 W-07 AuthProvider 가 fetchMe 를 부르므로 팩토리에 5개를 모두 넣는다
 vi.mock('@/features/auth/api', () => ({
   fetchMe: () => Promise.resolve(null),
-  patchMe: vi.fn(),
+  patchMe: (body: unknown) => patchMe(body),
   logout: () => logout(),
   deleteMe: () => deleteMe(),
   mockLogin: vi.fn(),
@@ -28,12 +29,14 @@ const me = {
   needsOnboarding: false,
   createdAt: '2025-03-14T09:00:00+09:00',
   ageGroup: null,
+  isGov: false,
 }
 
 describe('AccountSection', () => {
   beforeEach(() => {
     show.mockReset()
     deleteMe.mockReset().mockResolvedValue(undefined)
+    patchMe.mockReset()
   })
 
   it('계정 삭제는 확인 모달을 거친 뒤 API 호출 → 홈으로', async () => {
@@ -55,6 +58,35 @@ describe('AccountSection', () => {
     )
     expect(screen.getByTestId('location')).toHaveTextContent('/me')
     expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+  it('지자체 소속 스위치: 일반 사용자는 꺼져 있고, 켜면 patchMe({ isGov: true }) 와 토스트', async () => {
+    patchMe.mockResolvedValue({ ...me, isGov: true })
+    renderWithRouter(<AccountSection me={me} summary={meSummaryMock} />, { route: '/me' })
+    const gov = screen.getByRole('switch', { name: '지자체 소속' })
+    expect(gov).toHaveAttribute('aria-checked', 'false')
+    expect(screen.getByText('켜면 상단 메뉴에 지자체용 리포트가 보여요')).toBeInTheDocument()
+    await userEvent.click(gov)
+    await waitFor(() => expect(patchMe).toHaveBeenCalledWith({ isGov: true }))
+    await waitFor(() =>
+      expect(show).toHaveBeenCalledWith('지자체 소속으로 바꿨어요 · 상단 메뉴에 리포트가 보여요'),
+    )
+  })
+  it('지자체 소속 사용자는 스위치가 켜져 있고, 끄면 patchMe({ isGov: false })', async () => {
+    patchMe.mockResolvedValue({ ...me, isGov: false })
+    renderWithRouter(<AccountSection me={{ ...me, isGov: true }} summary={meSummaryMock} />, {
+      route: '/me',
+    })
+    const gov = screen.getByRole('switch', { name: '지자체 소속' })
+    expect(gov).toHaveAttribute('aria-checked', 'true')
+    await userEvent.click(gov)
+    await waitFor(() => expect(patchMe).toHaveBeenCalledWith({ isGov: false }))
+    await waitFor(() => expect(show).toHaveBeenCalledWith('지자체 소속을 껐어요'))
+  })
+  it('지자체 소속 저장 실패 → 토스트', async () => {
+    patchMe.mockRejectedValue(new Error('network'))
+    renderWithRouter(<AccountSection me={me} summary={meSummaryMock} />, { route: '/me' })
+    await userEvent.click(screen.getByRole('switch', { name: '지자체 소속' }))
+    await waitFor(() => expect(show).toHaveBeenCalledWith('지자체 소속을 저장하지 못했어요'))
   })
   it('데이터 요약 줄', () => {
     renderWithRouter(<AccountSection me={me} summary={meSummaryMock} />)
