@@ -93,8 +93,30 @@ describe('OnboardingModal', () => {
       nickname: '두이',
       agreedAt: expect.any(String),
       ageGroup: '30s',
+      isGov: false,
     })
     expect(client.getQueryData(authKeys.me)).toMatchObject({ needsOnboarding: false })
+  })
+
+  it('지자체 소속은 기본이 꺼짐이고 필수가 아니다. 체크하고 제출하면 isGov: true 를 보낸다', async () => {
+    vi.mocked(patchMe).mockClear()
+    vi.mocked(patchMe).mockResolvedValue({ ...DUI, needsOnboarding: false, isGov: true })
+    const { client } = renderWithAuth(<div />, { me: DUI })
+    const gov = screen.getByRole('checkbox', { name: '지자체 소속이에요' })
+    expect(gov).not.toBeChecked()
+    expect(
+      screen.getByText(
+        '선택하면 상단 메뉴에 지자체용 리포트가 보여요. 나중에 마이페이지에서 바꿀 수 있어요.',
+      ),
+    ).toBeInTheDocument()
+    await userEvent.click(gov)
+    await userEvent.click(screen.getByRole('option', { name: '30대' }))
+    await userEvent.click(screen.getByRole('checkbox', { name: /이용약관/ }))
+    await userEvent.click(screen.getByRole('checkbox', { name: /개인정보 처리방침/ }))
+    await userEvent.click(screen.getByRole('button', { name: '시작하기' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(patchMe).toHaveBeenCalledWith(expect.objectContaining({ isGov: true }))
+    expect(client.getQueryData(authKeys.me)).toMatchObject({ isGov: true })
   })
 
   it('온보딩이 열린 동안 dialog 는 하나뿐이다(휠이 별도 모달로 뜨지 않는다)', async () => {

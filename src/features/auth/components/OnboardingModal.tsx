@@ -19,7 +19,7 @@ const AGE_LABELS = AGE_GROUPS.map((g) => AGE_GROUP_LABEL[g])
 /** 휠이 처음 가운데에 두는 연령대(선택 표시는 없다) */
 const AGE_START_INDEX = AGE_GROUPS.indexOf('30s')
 
-/** 첫 로그인: 닉네임 + 연령대(필수) + 약관 2개. 닫으면 약관 미동의 세션을 남기지 않기 위해 로그아웃한다. Figma 시안 없음(열린 항목) */
+/** 첫 로그인: 닉네임 + 연령대(필수) + 지자체 소속(선택) + 약관 2개. 닫으면 약관 미동의 세션을 남기지 않기 위해 로그아웃한다. Figma 시안 없음(열린 항목) */
 export default function OnboardingModal({ me }: Props) {
   const queryClient = useQueryClient()
   const { show } = useToast()
@@ -28,12 +28,18 @@ export default function OnboardingModal({ me }: Props) {
   const [terms, setTerms] = useState(false)
   const [privacy, setPrivacy] = useState(false)
   const [ageGroup, setAgeGroup] = useState<AgeGroup | null>(null)
+  const [gov, setGov] = useState(false)
   const error = validateNickname(nickname)
   const canSubmit = !error && ageGroup !== null && terms && privacy
 
   const submit = useMutation({
     mutationFn: (age: AgeGroup) =>
-      patchMe({ nickname: nickname.trim(), agreedAt: new Date().toISOString(), ageGroup: age }),
+      patchMe({
+        nickname: nickname.trim(),
+        agreedAt: new Date().toISOString(),
+        ageGroup: age,
+        isGov: gov,
+      }),
     onSuccess: (next) => queryClient.setQueryData(authKeys.me, next),
     onError: () => show('저장하지 못했습니다. 다시 시도해 주세요'),
   })
@@ -83,6 +89,12 @@ export default function OnboardingModal({ me }: Props) {
           idPrefix="age-option"
           selected={ageGroup !== null}
         />
+      </div>
+      <div className="mt-4 flex flex-col gap-1">
+        <Checkbox id="onboarding-gov" checked={gov} onChange={setGov} label="지자체 소속이에요" />
+        <p className="text-caption-xs text-text-tertiary pl-6">
+          선택하면 상단 메뉴에 지자체용 리포트가 보여요. 나중에 마이페이지에서 바꿀 수 있어요.
+        </p>
       </div>
       <div className="mt-4 flex flex-col gap-2">
         <Checkbox

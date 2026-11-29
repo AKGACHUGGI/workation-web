@@ -14,5 +14,8 @@ export const ME_COPY = {
   nicknameFailed: '닉네임을 저장하지 못했어요',
   logoutFailed: '로그아웃하지 못했어요 · 잠시 후 다시 시도해 주세요',
   accountDeleteFailed: '계정을 삭제하지 못했어요 · 잠시 후 다시 시도해 주세요',
+  govOn: '지자체 소속으로 바꿨어요 · 상단 메뉴에 리포트가 보여요',
+  govOff: '지자체 소속을 껐어요',
+  govFailed: '지자체 소속을 저장하지 못했어요',
   summaryFailed: '활동 요약을 불러오지 못했습니다',
 } as const
