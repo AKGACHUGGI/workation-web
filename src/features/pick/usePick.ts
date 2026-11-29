@@ -49,6 +49,7 @@ function readStored(): Stored | null {
       typeof s.month !== 'string' ||
       s.month === 'annual' ||
       !isStrings(s.ids) ||
+      s.ids.length === 0 ||
       !isStrings(s.sigunguIds)
     ) {
       return null
@@ -71,6 +72,8 @@ function writeStored(s: Stored): void {
 /**
  * 다시 계산할지 판단하는 서명 (설계 8.2절 5). 추천받은 곳(ids 의 동과 sigunguIds 의 시군구)을
  * 대상으로 한 기록은 빼고 센다. 그 곳을 보고 돌아온 것만으로 순서가 바뀌지 않게 하기 위해서다.
+ * search 와 declare 는 내용도 넣는다. 검색 칩을 지우면(editSearches) 건수와 at 은 그대로이고
+ * 내용만 바뀌기 때문이다.
  */
 function signatureOf(input: PickInput, ids: string[], sigunguIds: string[]): string {
   const picked = new Set([...ids, ...sigunguIds])
@@ -82,6 +85,7 @@ function signatureOf(input: PickInput, ids: string[], sigunguIds: string[]): str
   return JSON.stringify([
     tally(input.events.map((e) => ({ at: e.at, target: 'target' in e ? e.target : null }))),
     tally(input.views),
+    input.events.flatMap((e) => (e.kind === 'search' || e.kind === 'declare' ? [e.payload] : [])),
     others(input.compareIds),
     others(input.favoriteDongIds),
   ])
@@ -89,7 +93,7 @@ function signatureOf(input: PickInput, ids: string[], sigunguIds: string[]): str
 
 const toPickDong = (item: TierItem): PickDong => ({
   id: item.id,
-  sigunguId: item.sigungu?.id ?? '',
+  sigunguId: item.sigungu?.id ?? '', // 빈 문자열은 시군구를 모른다는 뜻. rankPicks 가 시군구 집계에서 뺀다
   scores: { quiet: item.scores.quiet, peer: item.scores.peer, vibe: item.scores.vibe },
   tags: item.dongTags ?? [],
 })
@@ -163,6 +167,8 @@ export function usePick(): PickView {
       return reuse.ids.every((id) => known.has(id)) ? { month, ids: reuse.ids } : 'drop'
     }
     const result = rankPicks(input, { kind: 'pick', month }, data.items.map(toPickDong))
+    // 0곳이면 안내를 그리고, 빈 결과는 고정하지 않는다
+    if (result.ids.length === 0) return { month, ids: [] }
     const sigunguOf = new Map(data.items.map((i) => [i.id, i.sigungu?.id ?? '']))
     const sigunguIds = [...new Set(result.ids.map((id) => sigunguOf.get(id) ?? ''))].filter(Boolean)
     writeStored({
@@ -186,5 +192,7 @@ export function usePick(): PickView {
     const item = byId.get(id)
     return item ? [toCard(item)] : []
   })
+  // 추천할 동이 한 곳도 없으면 안내 화면으로 보낸다
+  if (cards.length === 0) return { status: 'guide' }
   return { status: 'pick', month: outcome.month, cards }
 }

@@ -439,3 +439,21 @@ describe('추천 계산 경계', () => {
     expect(withAdd.ids).toEqual(without.ids)
   })
 })
+
+describe('시군구를 알 수 없는 동', () => {
+  it('시군구가 빈 동은 시군구 무게와 좁히기에 들어가지 않는다', () => {
+    // 랭킹 응답에 sigungu 가 없어 sigunguId 가 빈 문자열인 동 3곳을 본 기록만 있다
+    const unknown = FIXTURE_DONGS.slice(0, 3).map((d) => d.id)
+    const dongs = dongsFor(DEF).map((d) => (unknown.includes(d.id) ? { ...d, sigunguId: '' } : d))
+    const inp = input(
+      [],
+      unknown.map((id, i) => view(id, T - (i + 1) * HOUR)),
+    )
+    const plan = planPick(inp)
+    expect(plan.kind).toBe('pick')
+    if (plan.kind !== 'pick') return
+    const result = rankPicks(inp, plan, dongs)
+    expect(result.sigunguId).toBeNull()
+    expect(result.ids).toHaveLength(3)
+  })
+})
