@@ -167,4 +167,79 @@ describe('PickPage', () => {
     render()
     await waitFor(() => expect(screen.getAllByTestId('pick-card')).toHaveLength(3))
   })
+
+  // 아래는 사용자가 확정한 화면의 구조와 문구를 고정한다 (T6)
+
+  it('제목에 기준 달이 들어간다', async () => {
+    seedSearch()
+    render()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: '12월, 여기를 가세요' }),
+    ).toBeInTheDocument()
+  })
+
+  it('1위 카드에만 자세히 보기와 담기 버튼이 있다', async () => {
+    seedSearch()
+    const ids = expectedIds()
+    render()
+    await waitFor(() => expect(screen.getAllByTestId('pick-card')).toHaveLength(3))
+    const [first, ...rest] = screen.getAllByTestId('pick-card')
+    const detail = within(first).getByRole('link', { name: '자세히 보기' })
+    expect(detail).toHaveAttribute('href', `/dongs/${ids[0]}?month=2025-12`)
+    expect(within(first).getByRole('button', { name: '동네 고르기에 담기' })).toBeInTheDocument()
+    expect(screen.getAllByText('자세히 보기')).toHaveLength(1)
+    expect(screen.getAllByText('동네 고르기에 담기')).toHaveLength(1)
+    rest.forEach((card, i) => {
+      expect(within(card).queryByRole('button')).toBeNull()
+      expect(within(card).queryByText('자세히 보기')).toBeNull()
+      // 2·3위는 카드 전체가 동 상세 링크다
+      expect(card).toHaveAttribute('href', `/dongs/${ids[i + 1]}?month=2025-12`)
+    })
+  })
+
+  it('카드에 순위, 동 이름, 시도와 시군구 이름이 보인다', async () => {
+    seedSearch()
+    const ids = expectedIds()
+    render()
+    await waitFor(() => expect(screen.getAllByTestId('pick-card')).toHaveLength(3))
+    screen.getAllByTestId('pick-card').forEach((card, i) => {
+      const dong = FIXTURE_DONGS.find((d) => d.id === ids[i])!
+      expect(within(card).getByText(`${i + 1}위`)).toBeInTheDocument()
+      expect(within(card).getByText(dong.name)).toBeInTheDocument()
+      expect(within(card).getByText(`테스트도 · ${dong.sigungu}`)).toBeInTheDocument()
+    })
+  })
+
+  it('추천 이유, 점수, 등급을 보여 주지 않는다', async () => {
+    seedSearch()
+    render()
+    await waitFor(() => expect(screen.getAllByTestId('pick-card')).toHaveLength(3))
+    // 동 이름에 '점'이 들어갈 수 있어(예: 점암면) 맨 글자 '점' 대신 점수 표기를 막는다
+    const forbidden = [/점수/, /\d+\s*점/, /등급/, /검색/, /최근 본/, /이유/, /조회/, /즐겨찾기/]
+    screen.getAllByTestId('pick-card').forEach((card) => {
+      const text = card.textContent ?? ''
+      forbidden.forEach((re) => expect(text).not.toMatch(re))
+      // 랭킹의 등급 배지(S·A·B·C)가 없다
+      ;['S', 'A', 'B', 'C'].forEach((g) => expect(within(card).queryByText(g)).toBeNull())
+    })
+  })
+
+  it('안내 문구와 버튼 세 개의 문구', async () => {
+    render()
+    const guide = await screen.findByTestId('pick-guide')
+    expect(
+      within(guide).getByRole('heading', { level: 1, name: '아직 취향을 잘 모르겠어요' }),
+    ).toBeInTheDocument()
+    expect(
+      within(guide).getByText('검색하거나 랭킹과 지도를 둘러보면, 그에 맞는 동네를 골라 드릴게요.'),
+    ).toBeInTheDocument()
+    const links = within(guide)
+      .getAllByRole('link')
+      .map((a) => [a.textContent, a.getAttribute('href')])
+    expect(links).toEqual([
+      ['검색하러 가기', '/'],
+      ['랭킹 둘러보기', '/tier'],
+      ['지도로 탐색하기', '/explore'],
+    ])
+  })
 })
