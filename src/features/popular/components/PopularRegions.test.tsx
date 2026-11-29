@@ -12,7 +12,7 @@ function cardTitles() {
 }
 
 describe('PopularRegions', () => {
-  it('기본 정렬 즐겨찾기순: 첫 카드 고성군, 배지 "즐겨찾기 1위"', () => {
+  it('기본 정렬 종합 점수순: 첫 카드 전주시, 배지 "종합 1위"', () => {
     renderWithRouter(
       <PopularRegions items={items} month="2025-10" hoverId={null} onHover={() => {}} />,
       {
@@ -20,8 +20,8 @@ describe('PopularRegions', () => {
       },
     )
     expect(screen.getByRole('heading', { name: '인기 지역 12곳' })).toBeInTheDocument()
-    expect(cardTitles()[0]).toContain('고성군')
-    expect(screen.getByText('즐겨찾기 1위')).toBeInTheDocument()
+    expect(cardTitles()[0]).toContain('전주시')
+    expect(screen.getByText('종합 1위')).toBeInTheDocument()
   })
 
   it('정렬 변경 → 조회 많은 순 첫 카드 제주시, URL sort=views', async () => {
@@ -63,7 +63,7 @@ describe('PopularRegions', () => {
     )
     const first = screen.getAllByRole('link')[0]
     await userEvent.hover(first)
-    expect(calls[0]).toBe('51820')
+    expect(calls[0]).toBe('52110')
     await userEvent.unhover(first)
     expect(calls.at(-1)).toBeNull()
   })

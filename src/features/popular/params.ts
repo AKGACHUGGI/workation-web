@@ -1,7 +1,7 @@
 import { PLACE_TAGS, POPULAR_SORTS, TERRAINS } from '@/features/popular/types'
 import type { PlaceTag, PopularSort, Terrain } from '@/features/popular/types'
 
-export const DEFAULT_SORT: PopularSort = 'favorites'
+export const DEFAULT_SORT: PopularSort = 'score'
 
 export function parseSort(raw: string | null): PopularSort | null {
   if (raw === null) return null
