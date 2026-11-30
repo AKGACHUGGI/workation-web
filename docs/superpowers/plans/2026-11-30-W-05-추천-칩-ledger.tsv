@@ -1,2 +1,3 @@
 기준선	6121dc9c5e4a05c5488bf4ef7b4ef1e04b7ca924	pnpm lint 통과(경고만), format:check 통과, build 통과, pnpm test 결과는 아래 통합 줄 참고. 기준선 실패 없음
 T1	e609fa9482d63030dc044cb0ef27bd1c0dec62f5	feat/compare-pick-chip-t1 ff 머지. pnpm test 877 통과(기준선 868), lint, format:check, build 통과
+T2	426e9ffa10d88726fbf305d0755f3acc2a6dfde5	feat/compare-pick-chip-t2 ff 머지. pnpm test 884 통과, lint, format:check, build 통과
