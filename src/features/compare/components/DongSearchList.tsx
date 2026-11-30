@@ -8,15 +8,22 @@ import type { TierItem } from '@/features/tier/types'
 type Props = {
   items: TierItem[]
   selectedIds: string[]
+  /** 추천 동 id. 1곳 이상이면 "전체" 앞에 "추천" 칩을 보인다 */
+  suggestedIds: string[]
   onPick: (id: string) => void
 }
 
 const ALL = 'all'
+/** 추천 칩 값. 시군구 코드(숫자 5자리)와 겹치지 않는다 */
+const SUGGEST = 'suggest'
 
-/** 찾기 탭: 이름 검색 + 시군구 필터 + 동 목록(이름 · 시군구 · 동네 조용함 등급) */
-export default function DongSearchList({ items, selectedIds, onPick }: Props) {
+/** 찾기 탭: 이름 검색 + 추천·시군구 필터 + 동 목록(이름 · 시군구 · 동네 조용함 등급) */
+export default function DongSearchList({ items, selectedIds, suggestedIds, onPick }: Props) {
   const [query, setQuery] = useState('')
   const [sgg, setSgg] = useState<string>(ALL)
+  const hasSuggest = suggestedIds.length > 0
+  // 추천이 사라지면 선택을 "전체" 로 되돌린다(다시 생겨도 추천이 저절로 골라지지 않게 상태를 바꾼다)
+  if (sgg === SUGGEST && !hasSuggest) setSgg(ALL)
 
   const sigungus = useMemo(() => {
     const map = new Map<string, string>()
@@ -27,10 +34,16 @@ export default function DongSearchList({ items, selectedIds, onPick }: Props) {
   const filtered = useMemo(() => {
     const q = query.trim()
     return items
-      .filter((it) => sgg === ALL || it.sigungu?.id === sgg)
+      .filter((it) =>
+        sgg === ALL
+          ? true
+          : sgg === SUGGEST
+            ? suggestedIds.includes(it.id)
+            : it.sigungu?.id === sgg,
+      )
       .filter((it) => q === '' || it.name.includes(q))
       .sort((a, b) => b.scores.quiet - a.scores.quiet)
-  }, [items, query, sgg])
+  }, [items, query, sgg, suggestedIds])
 
   return (
     <div className="flex flex-col gap-3">
@@ -46,7 +59,11 @@ export default function DongSearchList({ items, selectedIds, onPick }: Props) {
         />
       </label>
       <Segmented
-        options={[{ value: ALL, label: '전체' }, ...sigungus]}
+        options={[
+          ...(hasSuggest ? [{ value: SUGGEST, label: '추천', tone: 'brand' as const }] : []),
+          { value: ALL, label: '전체' },
+          ...sigungus,
+        ]}
         value={sgg}
         onChange={setSgg}
         ariaLabel="시군구"
