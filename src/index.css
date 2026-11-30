@@ -315,7 +315,9 @@
   --container-modal-sm: 440px; /* w-modal-sm: 로그인 모달 */
   --container-modal-md: 640px; /* w-modal-md: 동 추가 모달 */
   --spacing-icon-brand: 18px; /* size-icon-brand: 카카오·Google 로그인 버튼 심볼 (각사 가이드) */
-  --container-explore-panel: 440px; /* w-explore-panel: W-09 오른쪽 패널 */
+  /* w-explore-panel: W-09 오른쪽 패널. 화면 폭의 34% 이고 440px 보다 좁아지거나 880px 보다 넓어지지 않는다.
+     넓은 화면에서 지도에 비해 패널이 너무 좁아 보이지 않게 한다. 글자 크기는 그대로다 */
+  --container-explore-panel: clamp(440px, 34vw, 880px);
   --height-explore: calc(100dvh - var(--height-navbar)); /* h-explore: W-09 지도+패널 영역 */
 
   /* ---------- 애니메이션 ---------- */
@@ -722,4 +724,13 @@ body {
       transform: scale(1.25);
     }
   }
+}
+
+/*
+ * W-09 패널의 높이 단위. 패널 폭이 440px 일 때 1px 이고 폭에 비례해 1.5px 까지 커진다.
+ * 사진·근거 그래프·막대 칸의 높이를 이 단위로 잡아, 패널이 넓어져도 가로로만 늘어나 납작해 보이지 않게 한다.
+ * 글자 크기에는 쓰지 않는다. 1.5 에서 멈추는 것은 높이가 폭만큼 커지면 한 화면에 들어오는 내용이 너무 줄기 때문이다
+ */
+:root {
+  --explore-panel-u: clamp(1px, calc(var(--container-explore-panel) / 440), 1.5px);
 }

@@ -1,6 +1,6 @@
 import type { KeyboardEvent, MouseEvent } from 'react'
 import { EXPLORE_COPY } from '@/features/explore/copy'
-import type { Point } from '@/features/explore/radialLayout'
+import type { Point, Size } from '@/features/explore/radialLayout'
 import type { GraphNode, SigunguGraphData } from '@/features/explore/sigunguGraph'
 import { GRAPH_H, GRAPH_W } from '@/features/explore/components/panel/panelLayout'
 import { NODE_FILL } from '@/features/explore/components/panel/relationColor'
@@ -12,6 +12,8 @@ type Props = {
   graph: SigunguGraphData
   /** radialLayout 결과 (노드 id → 자리) */
   layout: Map<string, Point>
+  /** layout 을 만든 그래프 영역 크기. 주지 않으면 Figma 기본 크기 */
+  size?: Size
   pick: GraphPick | null
   onPick: (pick: GraphPick | null) => void
   hoveredDong: string | null
@@ -30,6 +32,7 @@ function litIds(graph: SigunguGraphData, focusId: string | null): Set<string> | 
 }
 
 const DIM = 0.18
+const DEFAULT_SIZE: Size = { w: GRAPH_W, h: GRAPH_H }
 
 /**
  * ① 시군구 지식그래프, 방사형 (스펙 2026-11-14 §3·§5). 가운데 시군구 → 유형 → 동, 유형 없는 동은 점선.
@@ -40,6 +43,7 @@ export default function SigunguGraph({
   name,
   graph,
   layout,
+  size = DEFAULT_SIZE,
   pick,
   onPick,
   hoveredDong,
@@ -64,8 +68,9 @@ export default function SigunguGraph({
     <svg
       role="group"
       aria-label={EXPLORE_COPY.graphLabel(name)}
-      viewBox={`0 0 ${GRAPH_W} ${GRAPH_H}`}
-      className="h-100 w-full shrink-0 select-none"
+      viewBox={`0 0 ${size.w} ${size.h}`}
+      style={{ height: size.h }}
+      className="w-full shrink-0 select-none"
       onClick={() => onPick(null)}
     >
       <g>

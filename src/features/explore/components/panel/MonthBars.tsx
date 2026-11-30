@@ -24,13 +24,13 @@ export default function MonthBars({ months, lead }: Props) {
           {EXPLORE_COPY.monthBasis(months.basis)}
         </span>
       </div>
-      <div className="flex h-16 gap-1.5">
+      <div className="flex h-[calc(var(--explore-panel-u)*112_-_48px)] gap-1.5">
         {months.raw.map((v, i) => {
           const m = i + 1
           const tone = v === null ? 'empty' : quiet.has(m) ? 'quiet' : 'base'
           return (
             <div key={m} className="flex flex-1 flex-col items-center gap-0.75">
-              <div className="flex h-12.5 w-full items-end">
+              <div className="flex min-h-0 w-full flex-1 items-end">
                 <div
                   data-month={m}
                   data-tone={tone}

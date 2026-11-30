@@ -9,6 +9,7 @@ import {
 } from '@/features/explore/labels'
 import type { DayGroup, DetailKind, DongDetail } from '@/features/explore/types'
 import { DONG_SECTION_H } from '@/features/explore/components/panel/panelLayout'
+import { useElementWidth } from '@/hooks/useElementWidth'
 
 type Props = {
   dong: DongDetail
@@ -17,10 +18,11 @@ type Props = {
   onDetail: (kind: DetailKind) => void
 }
 
-// Figma 436:10491 (400×212) 좌표. 가운데 원은 링 자리(132) 안쪽에 둔다
+// Figma 436:10491 (400×212) 좌표. 가운데 원은 링 자리(132) 안쪽에 둔다.
+// 폭은 패널에 따라 달라져 실제 폭을 재서 쓰고(W 는 재기 전 기본값), 세로 좌표만 고정이다
 const W = 400
 const H = 212
-const CENTER = { x: 200, y: 112 }
+const CENTER_Y = 112
 const CHIP_W = 110
 const CHIP_H = 40
 const GRADE_SLOTS = [
@@ -37,8 +39,11 @@ function splitAt(label: string, sep: string): [string, string] {
   return i < 0 ? [label, ''] : [label.slice(0, i), label.slice(i + sep.length)]
 }
 
+// 칩은 세로 가운데를 기준으로 놓는다. 그래프 높이가 패널 폭에 따라 달라져도 선 끝과 칩 가운데가 맞는다
 const CHIP =
-  'absolute flex h-10 w-27.5 flex-col items-start justify-center gap-px rounded-lg pl-2.5 text-left'
+  'absolute flex h-10 w-27.5 -translate-y-1/2 flex-col items-start justify-center gap-px rounded-lg pl-2.5 text-left'
+/** Figma 세로 좌표(px)를 패널 높이 단위로 옮긴다 */
+const unit = (y: number) => `calc(var(--explore-panel-u) * ${y})`
 
 function ChipText({ label, sep }: { label: string; sep: string }) {
   const [title, sub] = splitAt(label, sep)
@@ -68,15 +73,20 @@ export default function DongFactGraph({ dong, day, detail, onDetail }: Props) {
     { kind: 'month' as const, top: MONTH_TOP, label: monthChipLabel(dong.months) },
   ].flatMap((c) => (c.label === null ? [] : [{ ...c, label: c.label }]))
 
+  // 칩은 양 끝에 고정 폭으로 붙고 원은 가운데라, 선의 가로 좌표를 실제 폭으로 잡아야 칩과 원에 닿는다
+  const [ref, width] = useElementWidth<HTMLElement>(W)
+  const centerX = width / 2
+
   return (
     <section
+      ref={ref}
       aria-label={EXPLORE_COPY.factGraphLabel}
       data-section="graph"
       className={`relative w-full shrink-0 ${DONG_SECTION_H.graph}`}
     >
       <svg
         aria-hidden
-        viewBox={`0 0 ${W} ${H}`}
+        viewBox={`0 0 ${width} ${H}`}
         preserveAspectRatio="none"
         className="pointer-events-none absolute inset-0 size-full"
       >
@@ -85,27 +95,30 @@ export default function DongFactGraph({ dong, day, detail, onDetail }: Props) {
             key={g.key}
             x1={CHIP_W}
             y1={g.top + CHIP_H / 2}
-            x2={CENTER.x}
-            y2={CENTER.y}
+            x2={centerX}
+            y2={CENTER_Y}
+            vectorEffect="non-scaling-stroke"
             className="stroke-border-default"
           />
         ))}
         {selectable.map((c) => (
           <line
             key={c.kind}
-            x1={W - CHIP_W}
+            x1={width - CHIP_W}
             y1={c.top + CHIP_H / 2}
-            x2={CENTER.x}
-            y2={CENTER.y}
+            x2={centerX}
+            y2={CENTER_Y}
             className={detail === c.kind ? 'stroke-text-primary' : 'stroke-border-default'}
             strokeWidth={detail === c.kind ? 1.5 : 1}
+            vectorEffect="non-scaling-stroke"
           />
         ))}
       </svg>
 
       <div
         data-node="dong"
-        className="border-text-primary bg-bg-surface absolute top-28 left-1/2 flex size-24 -translate-1/2 flex-col items-center justify-center rounded-full border-2"
+        className="border-text-primary bg-bg-surface absolute left-1/2 flex -translate-1/2 flex-col items-center justify-center rounded-full border-2"
+        style={{ top: unit(CENTER_Y), width: unit(96), height: unit(96) }}
       >
         <span className="text-caption-xs text-text-primary font-bold">{dong.name}</span>
       </div>
@@ -116,7 +129,7 @@ export default function DongFactGraph({ dong, day, detail, onDetail }: Props) {
           data-chip="grade"
           aria-label={g.label}
           className={`${CHIP} bg-bg-subtle left-0 cursor-default`}
-          style={{ top: g.top }}
+          style={{ top: unit(g.top + CHIP_H / 2) }}
         >
           <span aria-hidden className="flex items-center gap-1">
             <span className="text-explore-xs text-text-primary font-bold">
@@ -140,7 +153,7 @@ export default function DongFactGraph({ dong, day, detail, onDetail }: Props) {
             aria-label={c.label}
             onClick={() => onDetail(c.kind)}
             className={`${CHIP} right-0 cursor-pointer pr-7 transition-colors ${on ? 'bg-bg-subtle border-text-primary border-2' : 'bg-bg-surface border-border-default hover:border-text-primary border'}`}
-            style={{ top: c.top }}
+            style={{ top: unit(c.top + CHIP_H / 2) }}
           >
             <ChipText label={c.label} sep=" · " />
             {/* 눌러서 아래 상세 칸을 바꾸는 칩이라는 표시 (등급 칩에는 없음) */}
