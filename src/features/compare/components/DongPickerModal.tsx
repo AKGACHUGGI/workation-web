@@ -16,6 +16,8 @@ type Props = {
   selectedIds: string[]
   /** 첫 번째 열 동의 quieterTwins. 없으면 추천 탭 비활성 */
   twins?: QuieterTwin[]
+  /** 추천 동 id (usePickSuggestions 결과). 없으면 [] */
+  suggestedIds: string[]
   onPick: (id: string) => void
 }
 
@@ -28,6 +30,7 @@ export default function DongPickerModal({
   items,
   selectedIds,
   twins,
+  suggestedIds,
   onPick,
 }: Props) {
   const [tab, setTab] = useState<Tab>('search')
@@ -58,7 +61,12 @@ export default function DongPickerModal({
           ariaLabel="추가 방식"
         />
         {tab === 'search' ? (
-          <DongSearchList items={items} selectedIds={selectedIds} onPick={pick} />
+          <DongSearchList
+            items={items}
+            selectedIds={selectedIds}
+            suggestedIds={suggestedIds}
+            onPick={pick}
+          />
         ) : (
           <TwinSuggestList twins={twins ?? []} selectedIds={selectedIds} onPick={pick} />
         )}

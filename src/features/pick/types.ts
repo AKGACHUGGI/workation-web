@@ -70,5 +70,5 @@ export type PickPlan =
 
 export type PickResult = {
   sigunguId: string | null // 후보를 좁혔으면 그 시군구, 아니면 null
-  ids: string[] // 상위 3곳의 id (후보가 3곳 미만이면 있는 만큼)
+  ids: string[] // 상위 `limit` 곳(기본 3)의 id (후보가 그보다 적으면 있는 만큼)
 }

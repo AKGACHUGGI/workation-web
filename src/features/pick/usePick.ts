@@ -9,7 +9,8 @@ import { defaultMonth } from '@/features/metric/month'
 import type { MonthParam } from '@/features/metric/month'
 import { getPickEvents } from '@/features/pick/log'
 import { planPick, rankPicks } from '@/features/pick/recommend'
-import type { PickDong, PickInput, PickPlan } from '@/features/pick/types'
+import { toPickDong } from '@/features/pick/toPickDong'
+import type { PickInput, PickPlan } from '@/features/pick/types'
 import { fetchTier } from '@/features/tier/api'
 import { tierKeys } from '@/features/tier/queryKeys'
 import type { TierItem } from '@/features/tier/types'
@@ -90,13 +91,6 @@ function signatureOf(input: PickInput, ids: string[], sigunguIds: string[]): str
     others(input.favoriteDongIds),
   ])
 }
-
-const toPickDong = (item: TierItem): PickDong => ({
-  id: item.id,
-  sigunguId: item.sigungu?.id ?? '', // 빈 문자열은 시군구를 모른다는 뜻. rankPicks 가 시군구 집계에서 뺀다
-  scores: { quiet: item.scores.quiet, peer: item.scores.peer, vibe: item.scores.vibe },
-  tags: item.dongTags ?? [],
-})
 
 const toCard = (item: TierItem): PickCard => ({
   id: item.id,

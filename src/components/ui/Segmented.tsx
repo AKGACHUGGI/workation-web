@@ -7,6 +7,8 @@ export type SegmentedOption<T extends string> = {
   disabled?: boolean
   /** disabled 사유 툴팁 */
   title?: string
+  /** brand: 브랜드색으로 다른 칸과 구분한다 (W-05 추천 칩). 주지 않으면 기본 모양 */
+  tone?: 'brand'
 }
 
 type Props<T extends string> = {
@@ -38,8 +40,13 @@ export default function Segmented<T extends string>({
   // Figma: sm = W-01 지도 패널 범위 토글(px 10 · py 4 · 12/16 Medium), md = DayToggle(px 16 · py 6 · 14/20 Medium)
   const item =
     size === 'sm' ? 'px-2.5 py-1 text-caption-segment' : 'px-4 py-1.5 text-body-sm font-medium'
-  const thumbTone =
-    variant === 'surface' ? 'bg-bg-surface shadow-xs rounded-md' : 'bg-selected-bg rounded-md'
+  // 브랜드 칸이 선택되면 움직이는 칸도 브랜드색으로 칠한다
+  const brandSelected = options.some((o) => o.value === value && o.tone === 'brand')
+  const thumbTone = brandSelected
+    ? 'bg-brand-primary rounded-md'
+    : variant === 'surface'
+      ? 'bg-bg-surface shadow-xs rounded-md'
+      : 'bg-selected-bg rounded-md'
   const selectedText = variant === 'surface' ? 'text-text-primary' : 'text-selected-fg'
   return (
     <div
@@ -51,7 +58,14 @@ export default function Segmented<T extends string>({
       <SlidingThumb thumbRef={thumbRef} thumb={thumb} className={thumbTone} />
       {options.map((opt) => {
         const selected = opt.value === value
-        const tone = selected ? selectedText : 'text-text-secondary hover:text-text-primary'
+        const tone =
+          opt.tone === 'brand'
+            ? selected
+              ? 'text-text-on-brand'
+              : 'bg-brand-soft text-text-brand hover:text-brand-hover'
+            : selected
+              ? selectedText
+              : 'text-text-secondary hover:text-text-primary'
         const dim = opt.disabled ? 'cursor-not-allowed opacity-dim' : 'cursor-pointer'
         return (
           <button
