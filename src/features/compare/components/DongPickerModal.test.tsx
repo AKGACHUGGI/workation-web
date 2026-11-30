@@ -54,7 +54,7 @@ function setup(
   return { onPick, onClose, ...view }
 }
 
-const SUGGESTED = ['5011062000', '5182033000']
+const SUGGESTED = ['5182033000', '5011062000']
 const optionNames = () =>
   screen
     .getAllByRole('option')

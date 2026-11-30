@@ -34,7 +34,11 @@ export default function ComparePage() {
 
   const { ids, add, remove, dropped } = useCompareList(validIds)
   const [pickerOpen, setPickerOpen] = useState(false)
-  const suggestedIds = usePickSuggestions(tierItems, pickerOpen)
+  // 달을 바꾼 직후에는 이전 달 응답이 잠시 남는다(keepPreviousData). 그 점수로 추천을 고정하지 않는다
+  const suggestedIds = usePickSuggestions(
+    tier.isPlaceholderData ? undefined : tierItems,
+    pickerOpen,
+  )
   const [day, setDay] = useState<DayGroup>('weekday')
   // 칸 배치: 지운 카드 자리는 빈 칸으로 남아(카드가 제자리에서 빈 칸으로 바뀐다) 다른 카드가 밀리지 않는다
   const idsKey = ids.join(',')

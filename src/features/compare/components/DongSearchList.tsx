@@ -58,7 +58,9 @@ export default function DongSearchList({ items, selectedIds, suggestedIds, onPic
           className="text-body-sm text-text-primary h-10 w-full bg-transparent outline-none"
         />
       </label>
+      {/* 추천 칩이 생기거나 사라지면 칩 자리가 밀린다. 움직이는 칸은 선택 값이나 줄 크기가 바뀔 때만 자리를 다시 재므로 다시 마운트한다 */}
       <Segmented
+        key={hasSuggest ? 'suggest' : 'plain'}
         options={[
           ...(hasSuggest ? [{ value: SUGGEST, label: '추천', tone: 'brand' as const }] : []),
           { value: ALL, label: '전체' },
