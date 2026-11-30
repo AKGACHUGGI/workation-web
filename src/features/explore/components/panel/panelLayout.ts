@@ -1,14 +1,15 @@
 /**
  * ② 패널 섹션 높이 (Figma ②-v6 436:9725). 스켈레톤(L3 429:10054)과 실제 패널이 같은 값을 써서
- * 데이터가 와도 화면이 움직이지 않는다 (스펙 §9-1). 비슷한 동·출처는 내용 길이를 따른다
+ * 데이터가 와도 화면이 움직이지 않는다 (스펙 §9-1). 비슷한 동·출처는 내용 길이를 따른다.
+ * 사진·그래프·상세 칸은 Figma 높이(160·212·112)에 패널 높이 단위(index.css --explore-panel-u)를 곱한다
  */
 export const DONG_SECTION_H = {
   header: 'h-15.5',
   /** 대표 사진 (홈 카드와 같은 시군구 사진, 패널 폭에 맞춘 띠) */
-  photo: 'h-40',
+  photo: 'h-[calc(var(--explore-panel-u)*160)]',
   types: 'h-32',
-  graph: 'h-53',
-  detail: 'h-28',
+  graph: 'h-[calc(var(--explore-panel-u)*212)]',
+  detail: 'h-[calc(var(--explore-panel-u)*112)]',
   briefing: 'min-h-25',
 } as const
 
