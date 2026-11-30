@@ -4,7 +4,7 @@ import { EXPLORE_COPY } from '@/features/explore/copy'
 
 type Props = { collapsed: boolean; onToggleCollapsed: () => void; children: ReactNode }
 
-/** 오른쪽 440px 패널. 접으면 손잡이만 남고 지도가 넓어진다 (URL 에 남기지 않음) */
+/** 오른쪽 패널 (폭은 index.css 의 --container-explore-panel, 화면 폭에 따라 440~880px). 접으면 손잡이만 남고 지도가 넓어진다 (URL 에 남기지 않음) */
 export default function ExplorePanel({ collapsed, onToggleCollapsed, children }: Props) {
   return (
     <div className="relative flex shrink-0">

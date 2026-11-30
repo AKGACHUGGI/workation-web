@@ -9,6 +9,7 @@ import {
 } from '@/features/explore/labels'
 import type { DayGroup, DetailKind, DongDetail } from '@/features/explore/types'
 import { DONG_SECTION_H } from '@/features/explore/components/panel/panelLayout'
+import { useElementWidth } from '@/hooks/useElementWidth'
 
 type Props = {
   dong: DongDetail
@@ -17,10 +18,11 @@ type Props = {
   onDetail: (kind: DetailKind) => void
 }
 
-// Figma 436:10491 (400×212) 좌표. 가운데 원은 링 자리(132) 안쪽에 둔다
+// Figma 436:10491 (400×212) 좌표. 가운데 원은 링 자리(132) 안쪽에 둔다.
+// 폭은 패널에 따라 달라져 실제 폭을 재서 쓰고(W 는 재기 전 기본값), 세로 좌표만 고정이다
 const W = 400
 const H = 212
-const CENTER = { x: 200, y: 112 }
+const CENTER_Y = 112
 const CHIP_W = 110
 const CHIP_H = 40
 const GRADE_SLOTS = [
@@ -68,15 +70,20 @@ export default function DongFactGraph({ dong, day, detail, onDetail }: Props) {
     { kind: 'month' as const, top: MONTH_TOP, label: monthChipLabel(dong.months) },
   ].flatMap((c) => (c.label === null ? [] : [{ ...c, label: c.label }]))
 
+  // 칩은 양 끝에 고정 폭으로 붙고 원은 가운데라, 선의 가로 좌표를 실제 폭으로 잡아야 칩과 원에 닿는다
+  const [ref, width] = useElementWidth<HTMLElement>(W)
+  const centerX = width / 2
+
   return (
     <section
+      ref={ref}
       aria-label={EXPLORE_COPY.factGraphLabel}
       data-section="graph"
       className={`relative w-full shrink-0 ${DONG_SECTION_H.graph}`}
     >
       <svg
         aria-hidden
-        viewBox={`0 0 ${W} ${H}`}
+        viewBox={`0 0 ${width} ${H}`}
         preserveAspectRatio="none"
         className="pointer-events-none absolute inset-0 size-full"
       >
@@ -85,18 +92,18 @@ export default function DongFactGraph({ dong, day, detail, onDetail }: Props) {
             key={g.key}
             x1={CHIP_W}
             y1={g.top + CHIP_H / 2}
-            x2={CENTER.x}
-            y2={CENTER.y}
+            x2={centerX}
+            y2={CENTER_Y}
             className="stroke-border-default"
           />
         ))}
         {selectable.map((c) => (
           <line
             key={c.kind}
-            x1={W - CHIP_W}
+            x1={width - CHIP_W}
             y1={c.top + CHIP_H / 2}
-            x2={CENTER.x}
-            y2={CENTER.y}
+            x2={centerX}
+            y2={CENTER_Y}
             className={detail === c.kind ? 'stroke-text-primary' : 'stroke-border-default'}
             strokeWidth={detail === c.kind ? 1.5 : 1}
           />

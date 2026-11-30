@@ -7,7 +7,12 @@ import SelectionCard from '@/features/explore/components/panel/SelectionCard'
 import SigunguGraph from '@/features/explore/components/panel/SigunguGraph'
 import type { GraphPick } from '@/features/explore/components/panel/SigunguGraph'
 import SourceLine from '@/features/explore/components/panel/SourceLine'
-import { GRAPH_H, GRAPH_W, SIGUNGU_HEADER_H } from '@/features/explore/components/panel/panelLayout'
+import {
+  GRAPH_W,
+  SIGUNGU_HEADER_H,
+  graphSize,
+} from '@/features/explore/components/panel/panelLayout'
+import { useElementWidth } from '@/hooks/useElementWidth'
 
 type Props = {
   name: string
@@ -32,9 +37,12 @@ export default function SigunguPanel({
   onOpenDong,
 }: Props) {
   const graph = useMemo(() => buildSigunguGraph(name, pins), [name, pins])
-  const layout = useMemo(() => radialLayout(pins, { w: GRAPH_W, h: GRAPH_H }), [pins])
+  // 패널 폭이 화면에 따라 달라지므로 그래프 자리를 실제 폭에 맞춰 잡는다
+  const [ref, width] = useElementWidth<HTMLDivElement>(GRAPH_W)
+  const { w, h } = graphSize(width)
+  const layout = useMemo(() => radialLayout(pins, { w, h }), [pins, w, h])
   return (
-    <div className="flex flex-1 flex-col gap-3.5 pt-5">
+    <div ref={ref} className="flex flex-1 flex-col gap-3.5 pt-5">
       <header className={`flex shrink-0 flex-col gap-1 ${SIGUNGU_HEADER_H}`}>
         <h2 className="text-heading-xl text-text-primary leading-6">{name}</h2>
         <p className="text-caption-xs text-text-secondary">
@@ -45,6 +53,7 @@ export default function SigunguPanel({
         name={name}
         graph={graph}
         layout={layout}
+        size={{ w, h }}
         pick={pick}
         onPick={onPick}
         hoveredDong={hoveredDong}
