@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import DongPickerModal from '@/features/compare/components/DongPickerModal'
 import type { TierItem } from '@/features/tier/types'
@@ -195,5 +195,42 @@ describe('DongPickerModal 추천 칩', () => {
     )
     expect(chip()).not.toBeInTheDocument()
     expect(screen.getAllByRole('option')).toHaveLength(4)
+  })
+})
+
+describe('추천 칩 확정 화면', () => {
+  const chipLabels = () =>
+    within(screen.getByRole('tablist', { name: '시군구' }))
+      .getAllByRole('tab')
+      .map((el) => el.textContent)
+
+  it('추천이 있으면 칩 줄은 추천, 전체, 시군구 순이고 없으면 전체가 맨 앞이다', () => {
+    const { unmount } = setup(undefined, undefined, undefined, SUGGESTED)
+    expect(chipLabels()).toEqual(['추천', '전체', '고성군', '속초시', '제주시'])
+    unmount()
+    setup(undefined, undefined, undefined, [])
+    expect(chipLabels()).toEqual(['전체', '고성군', '속초시', '제주시'])
+  })
+
+  it('추천 칩은 tab 이고, 누르면 선택 상태가 전체에서 추천으로 옮겨 간다', async () => {
+    setup(undefined, undefined, undefined, SUGGESTED)
+    const suggest = screen.getByRole('tab', { name: '추천' })
+    const all = screen.getByRole('tab', { name: '전체' })
+    expect(suggest).toHaveAttribute('aria-selected', 'false')
+    expect(all).toHaveAttribute('aria-selected', 'true')
+    await userEvent.click(suggest)
+    expect(suggest).toHaveAttribute('aria-selected', 'true')
+    expect(all).toHaveAttribute('aria-selected', 'false')
+  })
+
+  it('추천 목록에는 순위나 이유 문구가 없다', async () => {
+    setup(undefined, undefined, undefined, SUGGESTED)
+    await userEvent.click(screen.getByRole('tab', { name: '추천' }))
+    const options = screen.getAllByRole('option')
+    expect(options.length).toBeGreaterThan(0)
+    for (const el of options) {
+      expect(el.textContent).not.toMatch(/\d+위/)
+      expect(el.textContent).not.toContain('추천')
+    }
   })
 })
