@@ -218,11 +218,12 @@ export function planPick(input: PickInput): PickPlan {
   return count >= MIN_FOCUS ? { kind: 'pick', month: d.month } : { kind: 'guide' }
 }
 
-/** 2단계: 그 달의 동 데이터로 후보를 좁힐지 정하고 상위 3곳을 고른다 */
+/** 2단계: 그 달의 동 데이터로 후보를 좁힐지 정하고 상위 `limit` 곳(기본 3)을 고른다 */
 export function rankPicks(
   input: PickInput,
   plan: Extract<PickPlan, { kind: 'pick' }>,
   dongs: PickDong[],
+  limit = 3,
 ): PickResult {
   const d = readDecls(input.events, input.now, plan.month)
   const byId = new Map(dongs.map((x) => [x.id, x]))
@@ -308,5 +309,5 @@ export function rankPicks(
   rows.sort(
     (a, b) => b.score - a.score || b.mean - a.mean || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
   )
-  return { sigunguId, ids: rows.slice(0, 3).map((r) => r.id) }
+  return { sigunguId, ids: rows.slice(0, limit).map((r) => r.id) }
 }

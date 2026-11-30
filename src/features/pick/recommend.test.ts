@@ -457,3 +457,38 @@ describe('시군구를 알 수 없는 동', () => {
     expect(result.ids).toHaveLength(3)
   })
 })
+
+describe('rankPicks limit', () => {
+  const demo = () =>
+    input([
+      search({ ...trait('quiet'), terrain: ['coast'] }, T - 9 * MIN),
+      search({ terrain: ['coast'], place: ['cafe'] }, T - 8 * MIN),
+      search({ terrain: ['coast'], place: ['food'] }, T - 7 * MIN),
+    ])
+  const plan = (m: '2025-11' | '2025-12') => ({ kind: 'pick', month: m }) as const
+
+  it('limit 을 생략하면 3곳이다', () => {
+    expect(rankPicks(demo(), plan('2025-12'), dongsFor('2025-12')).ids).toHaveLength(3)
+  })
+
+  it('limit 5 는 5곳이고 앞 3곳이 기본 결과와 같다', () => {
+    const three = rankPicks(demo(), plan('2025-12'), dongsFor('2025-12')).ids
+    const five = rankPicks(demo(), plan('2025-12'), dongsFor('2025-12'), 5).ids
+    expect(five).toHaveLength(5)
+    expect(five.slice(0, 3)).toEqual(three)
+    expect(new Set(five).size).toBe(5)
+  })
+
+  it('후보가 limit 보다 적으면 있는 만큼만 준다', () => {
+    const two = dongsFor('2025-12').slice(0, 2)
+    expect(rankPicks(demo(), plan('2025-12'), two, 5).ids).toHaveLength(2)
+  })
+
+  it.each(['2025-11', '2025-12'] as const)(
+    '시연 시나리오: %s 에 세 번 검색하면 5곳 안에 서귀포시 중문동이 있다',
+    (m) => {
+      const ids = rankPicks(demo(), plan(m), dongsFor(m), 5).ids
+      expect(ids).toContain(idOf('서귀포시', '중문동'))
+    },
+  )
+})
