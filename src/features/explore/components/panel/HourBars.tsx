@@ -32,14 +32,17 @@ export default function HourBars({ hourly, day, lead, action }: Props) {
         {action}
       </div>
       {/* 평일·주말을 바꾸면 막대만 다시 그려 150ms 페이드 (토글은 그대로 둬 포커스 유지) */}
-      <div key={day} className="animate-explore-fade flex h-16 gap-0.75">
+      <div
+        key={day}
+        className="animate-explore-fade flex h-[calc(var(--explore-panel-u)*112_-_48px)] gap-0.75"
+      >
         {driv.map((v, h) => {
           const tone =
             v === null ? 'empty' : h === quietHour ? 'quiet' : h === peakHour ? 'peak' : 'base'
           const showLabel = LABEL_HOURS.has(h) || h === quietHour
           return (
             <div key={h} className="flex flex-1 flex-col items-center gap-0.75">
-              <div className="flex h-12.5 w-full items-end">
+              <div className="flex min-h-0 w-full flex-1 items-end">
                 <div
                   data-hour={h}
                   data-tone={tone}
