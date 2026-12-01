@@ -12,7 +12,7 @@ describe('shortMetricCopy', () => {
     expect(shortMetricCopy(detail, { rank: 3, total: 5 })).toEqual({
       quiet: '고성군 내 3위 · 낮 유입 0.79',
       vibe: '저녁 유동 ÷ 체류 0.18',
-      peer: '20~40대 39%',
+      peer: '비슷한 또래 39%',
       localLife: '거주+근무 75%',
     })
   })

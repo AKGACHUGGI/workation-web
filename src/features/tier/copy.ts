@@ -25,7 +25,7 @@ export const TIER_RANGE: Record<Grade, string> = {
 const METRIC_TOP: Record<MetricKey, string> = {
   quiet: '동네 조용함 · 낮 유입 지수 낮음',
   crowd: '시기 여유 · 이 달 혼잡도 낮음',
-  peer: '또래 밀도 · 20~40대 비중 높음',
+  peer: '또래 밀도 · 비슷한 또래 비중 높음',
   overnight: '숙박 성향 · 머무는 방문객 많음',
   vibe: '저녁 활기 · 저녁 유동 많음',
 }

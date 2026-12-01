@@ -41,7 +41,7 @@ export const METRIC_SHORT_LABEL: Record<MetricKey, string> = {
 export const METRIC_DEFINITION: Record<MetricKey, string> = {
   quiet: '동네 조용함 = 평일 낮 체류 ÷ 새벽 체류, 낮을수록 조용',
   crowd: '시기 여유 = 이 달 혼잡도, 낮을수록 여유',
-  peer: '또래 밀도 = 20~40대 방문 비중, 높을수록 또래가 많음',
+  peer: '또래 밀도 = 사용자와 비슷한 또래의 방문 비중, 높을수록 또래가 많음',
   overnight: '숙박 성향 = 시군구 숙박 계수, 높을수록 머무는 방문객이 많음',
   vibe: '저녁 활기 = 평일 저녁 유동 ÷ 평일 저녁 체류, 높을수록 활기',
 }
