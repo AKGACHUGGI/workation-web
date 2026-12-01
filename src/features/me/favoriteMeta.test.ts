@@ -18,7 +18,7 @@ describe('favoriteMeta2', () => {
 
 describe('weightsFor', () => {
   it('프리셋 → PRESET_WEIGHTS, custom → 선택 1', () => {
-    expect(weightsFor('quiet', null).quiet).toBe(3)
+    expect(weightsFor('quiet', null).quiet).toBe(6)
     expect(weightsFor('custom', ['quiet', 'vibe'])).toEqual({
       quiet: 1,
       crowd: 0,

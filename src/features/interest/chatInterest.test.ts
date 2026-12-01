@@ -29,8 +29,8 @@ test('0 인 칸은 빼고, recent 는 행정동 코드만 무게 순 3개', () =
     dongView('5115052000', '51150', NOW - 10 * DAY),
   ]
   expect(toChatInterest(buildProfile(events, NOW))).toEqual({
-    // PRESET_WEIGHTS.quiet = 3 · 3 · 1 · 1 · 0 을 합 1 로 나눔. vibe 0 은 빠진다
-    metric: { quiet: 0.375, crowd: 0.375, peer: 0.125, overnight: 0.125 },
+    // PRESET_WEIGHTS.quiet = 6 · 2 · 1 · 1 · 0 을 합 1 로 나눔. vibe 0 은 빠진다
+    metric: { quiet: 0.6, crowd: 0.2, peer: 0.1, overnight: 0.1 },
     terrain: { coast: 1 },
     // 시군구 코드 51150 은 무게가 커도 빠진다
     recent: ['5115066500', '5115025000', '5211171200'],

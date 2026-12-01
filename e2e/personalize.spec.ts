@@ -21,7 +21,7 @@ test.describe('개인화 랭킹', () => {
 
     await page.goto('/regions/51820?month=2025-10')
     // 상세는 들어온 순간의 기록으로 고정되어 기본 점수 그대로다
-    await expect(page.getByTestId('score')).toHaveText('50')
+    await expect(page.getByTestId('score')).toHaveText('53')
 
     await page.goto('/tier?month=2025-10')
     await expect.poll(() => cardIndex(page, '고성군')).toBeLessThan(before)

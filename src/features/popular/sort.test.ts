@@ -84,7 +84,7 @@ describe('rankBadge', () => {
 })
 
 describe('sortPopular 관심 가산점', () => {
-  // 기존 items: a(조용한 곳 종합 35, 기본 B) · b(65, S) · c(50, A)
+  // 기존 items: a(조용한 곳 종합 26, 기본 B) · b(74, S) · c(50, A)
   it('score sort follows boosted score', () => {
     expect(
       sortPopular(items, 'score', PRESET_WEIGHTS.quiet, (u) => (u.id === 'c' ? 50 : 0)).map(
@@ -93,7 +93,7 @@ describe('sortPopular 관심 가산점', () => {
     ).toEqual(['c', 'b', 'a'])
   })
   it('score sort keeps grade order when boost is clamped', () => {
-    // a 는 개인 점수 135 지만 등급은 B 에서 한 단계 위 A 까지라 S 인 b 뒤에 온다
+    // a 는 개인 점수 126 이지만 등급은 B 에서 한 단계 위 A 까지라 S 인 b 뒤에 온다
     expect(
       sortPopular(items, 'score', PRESET_WEIGHTS.quiet, (u) => (u.id === 'a' ? 100 : 0)).map(
         (i) => i.id,
@@ -115,8 +115,8 @@ describe('sortPopular 관심 가산점', () => {
   })
   it('personalPopular gives personal score and clamped grade per id', () => {
     const m = personalPopular(items, PRESET_WEIGHTS.quiet, (u) => (u.id === 'a' ? 100 : 0))
-    // 개인 점수 135 는 위 등급(S) 최저점 b(65) 이하로 눌려 "S 65" 아래 "A 135" 역전이 없다
-    expect(m.get('a')).toEqual({ score: 65, grade: 'A' })
+    // 개인 점수 126 은 위 등급(S) 최저점 b(74) 이하로 눌려 "S 74" 아래 "A 126" 역전이 없다
+    expect(m.get('a')).toEqual({ score: 74, grade: 'A' })
     expect(m.get('b')?.grade).toBe('S')
   })
 })

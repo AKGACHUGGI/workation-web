@@ -24,8 +24,8 @@ export const METRIC_GROUP_LABEL: Record<MetricGroup, string> = {
 
 /** 프리셋 가중치 (순서 quiet·crowd·peer·overnight·vibe). custom 은 W-02 의 customWeights() 로 만든다. */
 export const PRESET_WEIGHTS: Record<'quiet' | 'lively', Weights> = {
-  quiet: { quiet: 3, crowd: 3, peer: 1, overnight: 1, vibe: 0 },
-  lively: { quiet: 0, crowd: 1, peer: 3, overnight: 2, vibe: 3 },
+  quiet: { quiet: 6, crowd: 2, peer: 1, overnight: 1, vibe: 0 },
+  lively: { quiet: 0, crowd: 1, peer: 3, overnight: 2, vibe: 5 },
 }
 
 /** 카드 세부 등급 칩용 짧은 라벨 */

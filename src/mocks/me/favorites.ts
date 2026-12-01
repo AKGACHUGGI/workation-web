@@ -6,7 +6,7 @@ export const favoriteRegionsMock: FavoriteRegion[] = [
     name: '고성군',
     province: '강원특별자치도',
     photoUrl: '/mock-photos/51820.jpg',
-    scores: { quiet: 55, crowd: 37, peer: 48, overnight: 76, vibe: 30 }, // 조용한 곳 50
+    scores: { quiet: 55, crowd: 37, peer: 48, overnight: 76, vibe: 30 }, // 조용한 곳 53
     tags: ['해안', '속초시 인접'],
     note: '11월 2주 체류 예정',
     visitMonth: '2025-11',
@@ -17,7 +17,7 @@ export const favoriteRegionsMock: FavoriteRegion[] = [
     name: '강릉시',
     province: '강원특별자치도',
     photoUrl: '/mock-photos/51150.jpg',
-    scores: { quiet: 12, crowd: 10, peer: 80, overnight: 86, vibe: 25 }, // 조용한 곳 29
+    scores: { quiet: 12, crowd: 10, peer: 80, overnight: 86, vibe: 25 }, // 조용한 곳 26
     tags: ['해안', '도시'],
     addedAt: '2025-09-20T10:00:00+09:00',
   },
@@ -26,7 +26,7 @@ export const favoriteRegionsMock: FavoriteRegion[] = [
     name: '서귀포시',
     province: '제주특별자치도',
     photoUrl: '/mock-photos/50130.jpg',
-    scores: { quiet: 76, crowd: 13, peer: 84, overnight: 25, vibe: 80 }, // 조용한 곳 47
+    scores: { quiet: 76, crowd: 13, peer: 84, overnight: 25, vibe: 80 }, // 조용한 곳 59
     tags: ['해안', '제주 남부'],
     addedAt: '2025-08-11T10:00:00+09:00',
   },
