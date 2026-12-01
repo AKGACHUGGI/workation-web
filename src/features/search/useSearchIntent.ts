@@ -6,7 +6,7 @@ import { applyIntentToParams, removeIntentAxis } from '@/features/search/applyIn
 import type { IntentAxis, SearchIntent } from '@/features/search/types'
 import { useSearchParse } from '@/features/search/useSearchParse'
 
-const CLEAR_KEYS = ['q', 'month', 'preset', 'metrics', 'terrain'] as const
+const CLEAR_KEYS = ['q', 'month', 'preset', 'metrics', 'terrain', 'place'] as const
 
 /**
  * 자연어 검색 상태. 검색창(히어로)과 "AI가 이해한 조건" 줄(결과 머리, Figma 274:4778)이 서로 떨어져 있어
