@@ -21,7 +21,7 @@ export type RegionDetailResponse = {
     crowdIndex: number // 해당 월 방문 ÷ 연중 최대 × 100 (annual: 평균)
     dayInflow: number // 평일 낮 체류 ÷ 새벽 체류 (소수 2자리)
     quietRank: number // dayInflow 오름차순 순위 (시군구 중)
-    peerShare: number // 20~40대 방문 비율 % (정수)
+    peerShare: number // 사용자와 비슷한 또래의 방문 비율 % (정수)
     overnightCoef: number // 숙박 계수 (소수 2자리)
     weekendRatio: number // 주말 낮 체류 ÷ 주중 낮 체류 (소수 2자리)
   }

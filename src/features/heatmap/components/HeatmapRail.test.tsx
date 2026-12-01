@@ -25,11 +25,11 @@ vi.mock('@/features/tier/api', () => ({
 }))
 
 describe('HeatmapRail (키 없음 → 플레이스홀더)', () => {
-  it('시군구 12개를 점수와 함께 나열하고 양양군 54 가 보인다', async () => {
+  it('시군구 12개를 점수와 함께 나열하고 양양군 60 가 보인다', async () => {
     renderWithRouter(<HeatmapRail hoverId={null} onHover={() => {}} />, {
       route: '/?month=2025-10&preset=quiet',
     })
-    expect(await screen.findByRole('link', { name: '양양군 54' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: '양양군 60' })).toBeInTheDocument()
     expect(screen.getAllByRole('link')).toHaveLength(12)
   })
 
@@ -37,7 +37,7 @@ describe('HeatmapRail (키 없음 → 플레이스홀더)', () => {
     renderWithRouter(<HeatmapRail hoverId={null} onHover={() => {}} />, {
       route: '/?month=2025-10&preset=quiet',
     })
-    await screen.findByRole('link', { name: '양양군 54' })
+    await screen.findByRole('link', { name: '양양군 60' })
     await userEvent.click(screen.getByRole('button', { name: '동네 조용함' }))
     expect(screen.getByTestId('location')).toHaveTextContent('metric=quiet')
   })
@@ -56,7 +56,7 @@ describe('HeatmapRail (키 없음 → 플레이스홀더)', () => {
     renderWithRouter(<HeatmapRail hoverId={null} onHover={() => {}} />, {
       route: '/?scope=dong&month=2025-10&preset=quiet',
     })
-    await userEvent.click(await screen.findByRole('button', { name: '양양군 54' }))
+    await userEvent.click(await screen.findByRole('button', { name: '양양군 60' }))
     expect(screen.getByTestId('location')).toHaveTextContent('sgg=51830')
     expect(screen.queryByText(/시군구를 먼저/)).not.toBeInTheDocument()
   })
@@ -80,7 +80,7 @@ describe('HeatmapRail (키 없음 → 플레이스홀더)', () => {
     renderWithRouter(<HeatmapRail hoverId={null} onHover={() => {}} />, {
       route: '/?month=2025-10&preset=quiet',
     })
-    await screen.findByRole('link', { name: '양양군 54' })
+    await screen.findByRole('link', { name: '양양군 60' })
     expect(screen.queryByRole('group', { name: '시군구 선택' })).not.toBeInTheDocument()
   })
 })
@@ -92,7 +92,7 @@ describe('HeatmapRail 추천용 기록', () => {
     renderWithRouter(<HeatmapRail hoverId={null} onHover={() => {}} />, {
       route: '/?month=2025-10&preset=quiet',
     })
-    await screen.findByRole('link', { name: '양양군 54' })
+    await screen.findByRole('link', { name: '양양군 60' })
     expect(pickCalls()).toBe(0)
     await userEvent.click(screen.getByRole('button', { name: '또래 밀도' }))
     expect(logDeclare).toHaveBeenCalledTimes(1)

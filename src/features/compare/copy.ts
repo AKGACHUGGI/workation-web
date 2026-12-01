@@ -33,7 +33,7 @@ export function shortMetricCopy(
   return {
     quiet: rank ? `${sigungu.name} 내 ${rank.rank}위 · ${inflow}` : inflow,
     vibe: `저녁 유동 ÷ 체류 ${stats.eveningVibe.toFixed(2)}`,
-    peer: `20~40대 ${stats.peerShare}%`,
+    peer: `비슷한 또래 ${stats.peerShare}%`,
     localLife: `거주+근무 ${stats.localLife}%`,
   }
 }

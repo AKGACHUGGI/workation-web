@@ -3,8 +3,10 @@ import type { TierItem } from '@/features/tier/types'
 import { SIGUNGU } from '@/mocks/sigungu'
 
 /**
- * 10월 시군구 지표 점수(백분위 0~100). 세 모드 종합 점수가 스펙 §9 표를 재현하도록 역산했다.
- * 계산표는 docs/superpowers/plans/2026-11-07-W-02-티어리스트-plan.md "Mock 수치 설계".
+ * 10월 시군구 지표 점수(백분위 0~100). 옛 프리셋 가중치(조용한 곳 3·3·1·1·0, 활기 0·1·3·2·3)로
+ * 세 모드 종합 점수가 스펙 §9 표를 재현하도록 역산했다(계산표는
+ * docs/superpowers/plans/2026-11-07-W-02-티어리스트-plan.md "Mock 수치 설계").
+ * 현재 가중치(조용한 곳 6·2·1·1·0, 활기 0·1·3·2·5)로 낸 종합 점수·순위는 sigungu-2025-10.test.ts 에 있다.
  */
 export const SIGUNGU_SCORES_2025_10: Record<string, MetricScores> = {
   '51830': { quiet: 70, crowd: 41, peer: 9, overnight: 90, vibe: 46 }, // 양양군

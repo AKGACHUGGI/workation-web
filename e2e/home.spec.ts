@@ -10,7 +10,7 @@ test.describe('W-01 탐색(홈) — mock, 지도 키 없음', () => {
     const cards = page.getByTestId('popular-grid').getByRole('link')
     await expect(cards.first()).toContainText('전주시')
     await expect(cards.first()).toContainText('종합 1위')
-    // 분위기를 안 고르면 지표 5개 같은 가중치 (조용한 곳이면 54)
+    // 분위기를 안 고르면 지표 5개 같은 가중치 (조용한 곳이면 60)
     await expect(
       page.getByRole('group', { name: '분위기' }).getByRole('button', { pressed: true }),
     ).toHaveCount(0)

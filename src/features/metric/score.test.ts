@@ -7,12 +7,12 @@ const goseong: MetricScores = { quiet: 60, crowd: 40, peer: 30, overnight: 90, v
 
 describe('composite', () => {
   it('조용한 곳 프리셋 가중 평균', () => {
-    // (60*3 + 40*3 + 30*1 + 90*1 + 20*0) / 8 = 420/8 = 52.5
-    expect(composite(goseong, PRESET_WEIGHTS.quiet)).toBeCloseTo(52.5)
+    // (60*6 + 40*2 + 30*1 + 90*1 + 20*0) / 10 = 560/10 = 56
+    expect(composite(goseong, PRESET_WEIGHTS.quiet)).toBeCloseTo(56)
   })
   it('활기 프리셋 가중 평균', () => {
-    // (60*0 + 40*1 + 30*3 + 90*2 + 20*3) / 9 = 370/9
-    expect(composite(goseong, PRESET_WEIGHTS.lively)).toBeCloseTo(370 / 9)
+    // (60*0 + 40*1 + 30*3 + 90*2 + 20*5) / 11 = 410/11
+    expect(composite(goseong, PRESET_WEIGHTS.lively)).toBeCloseTo(410 / 11)
   })
   it('가중치 합이 0 이면 NaN 대신 0', () => {
     expect(composite(goseong, { quiet: 0, crowd: 0, peer: 0, overnight: 0, vibe: 0 })).toBe(0)

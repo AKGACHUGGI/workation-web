@@ -5,10 +5,10 @@ import type { ReasonInput } from '@/features/region/reason'
 const goseong: ReasonInput = {
   monthLabel: '10월',
   presetLabel: '조용한 곳',
-  composite: 50,
-  rank: 3,
+  composite: 53,
+  rank: 4,
   total: 12,
-  grade: 'S',
+  grade: 'A',
   overnightCoef: 0.98,
   dayInflow: 0.76,
   crowdIndex: 68,
@@ -21,7 +21,7 @@ describe('buildReason', () => {
   it('고성군 10월: 문장 4개', () => {
     const s = buildReason(goseong)
     expect(s).toHaveLength(4)
-    expect(s[0]).toBe('10월 조용한 곳 프리셋 종합 50점으로 12곳 중 3위(S)입니다.')
+    expect(s[0]).toBe('10월 조용한 곳 프리셋 종합 53점으로 12곳 중 4위(A)입니다.')
     expect(s[1]).toBe('숙박 계수 0.98로 방문객 대부분이 밤에도 머무는 숙박형 지역이고,')
     expect(s[2]).toBe('낮 유입 지수 0.76로 근무 시간에 사람이 몰리지 않습니다.')
     expect(s[3]).toBe(

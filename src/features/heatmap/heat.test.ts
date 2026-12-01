@@ -15,7 +15,8 @@ const item: TierItem = {
 
 describe('heatValue', () => {
   it('value 는 composite', () => {
-    expect(heatValue(item, 'value', PRESET_WEIGHTS.quiet)).toBeCloseTo(52.5)
+    // (60*6 + 40*2 + 30*1 + 90*1 + 20*0) / 10 = 56
+    expect(heatValue(item, 'value', PRESET_WEIGHTS.quiet)).toBeCloseTo(56)
   })
   it('지표는 scores[metric]', () => {
     expect(heatValue(item, 'quiet', PRESET_WEIGHTS.quiet)).toBe(60)

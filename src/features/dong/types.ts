@@ -39,7 +39,7 @@ export type DongDetailResponse = {
   stats: {
     dayInflow: number // 평일 낮 체류 ÷ 새벽 체류
     localLife: number // (거주+근무) ÷ 전체 × 100, 정수
-    peerShare: number // 20~40대 방문 비율 %, 정수
+    peerShare: number // 사용자와 비슷한 또래의 방문 비율 %, 정수
     eveningVibe: number // 평일 저녁 보행 ÷ 평일 저녁 체류, 소수 2자리
     eveningSurplus: number // 실제 ÷ 예측 저녁 보행, 소수 2자리
   }

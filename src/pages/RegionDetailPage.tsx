@@ -204,7 +204,7 @@ export default function RegionDetailPage() {
               {
                 metric: 'peer',
                 score: scores.peer,
-                subtitle: `20~40대 방문 비율 ${d.stats.peerShare}%`,
+                subtitle: `비슷한 또래 방문 비율 ${d.stats.peerShare}%`,
               },
               {
                 metric: 'overnight',

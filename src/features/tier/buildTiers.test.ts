@@ -39,14 +39,14 @@ describe('buildTiers', () => {
     expect(groups.map((g) => g.grade)).toEqual(['S', 'A', 'B', 'C'])
   })
 
-  it('조용한 곳 10월: S = 양양·전주·고성, C = 정읍·동해·고흥', () => {
+  it('조용한 곳 10월: S = 양양·서귀포·전주, C = 정읍·동해·고흥', () => {
     const groups = buildTiers(SIGUNGU_ITEMS_2025_10, {
       tab: 'value',
       weights: PRESET_WEIGHTS.quiet,
     })
-    expect(names(groups, 0)).toEqual(['양양군', '전주시', '고성군'])
+    expect(names(groups, 0)).toEqual(['양양군', '서귀포시', '전주시'])
     expect(names(groups, 3)).toEqual(['정읍시', '동해시', '고흥군'])
-    expect(Math.round(groups[0].entries[0].score)).toBe(54)
+    expect(Math.round(groups[0].entries[0].score)).toBe(60)
   })
 
   it('활기 프리셋 1위 전주', () => {
@@ -55,7 +55,7 @@ describe('buildTiers', () => {
       weights: PRESET_WEIGHTS.lively,
     })
     expect(groups[0].entries[0].item.name).toBe('전주시')
-    expect(Math.round(groups[0].entries[0].score)).toBe(70)
+    expect(Math.round(groups[0].entries[0].score)).toBe(74)
   })
 
   it('직접 설정(조용·시기·숙박) 1위 양양 67', () => {

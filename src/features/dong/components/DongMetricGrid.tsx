@@ -45,7 +45,7 @@ export default function DongMetricGrid({ detail, month, scores, total, excluded 
               metric="peer"
               score={scores.peer}
               grade={metricGrade(scores.peer)}
-              subtitle={`20~40대 방문 비율 ${s.peerShare}%`}
+              subtitle={`비슷한 또래 방문 비율 ${s.peerShare}%`}
             />
           </>
         ) : (

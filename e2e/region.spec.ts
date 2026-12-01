@@ -4,8 +4,8 @@ test.describe('W-03 지역 상세', () => {
   test('진입·정합: 고성군 10월', async ({ page }) => {
     await page.goto('/regions/51820?month=2025-10')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('고성군, 강원특별자치도')
-    await expect(page.getByTestId('score')).toHaveText('50')
-    await expect(page.getByText('조용한 곳 프리셋 · 12곳 중 3위 · S')).toBeVisible()
+    await expect(page.getByTestId('score')).toHaveText('53')
+    await expect(page.getByText('조용한 곳 프리셋 · 12곳 중 4위 · A')).toBeVisible()
     await expect(page.getByText('하반기 상승형')).toBeVisible()
   })
 
@@ -14,10 +14,10 @@ test.describe('W-03 지역 상세', () => {
     const before = await page.getByTestId('reason').textContent()
     await page.getByLabel('프리셋').selectOption('lively')
     await expect(page).toHaveURL(/preset=lively/)
-    await expect(page.getByTestId('score')).toHaveText('47')
-    await expect(page.getByText('활기 있는 곳 프리셋 · 12곳 중 7위')).toBeVisible()
+    await expect(page.getByTestId('score')).toHaveText('44')
+    await expect(page.getByText('활기 있는 곳 프리셋 · 12곳 중 8위')).toBeVisible()
     await expect(page.getByTestId('reason')).not.toHaveText(before ?? '')
-    await expect(page.getByTestId('reason')).toContainText('10월 활기 있는 곳 프리셋 종합 47점')
+    await expect(page.getByTestId('reason')).toContainText('10월 활기 있는 곳 프리셋 종합 44점')
   })
 
   test('행정동 이동: 첫 행(토성면) 클릭', async ({ page }) => {

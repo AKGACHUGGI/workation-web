@@ -27,6 +27,19 @@ describe('applyIntentToParams', () => {
       '2025-11',
     )
   })
+  it('override=true 면 새 결과에 없는 지형·장소 필터를 지운다', () => {
+    const next = applyIntentToParams(intent, sp('terrain=city&place=cafe%2Cfood&sort=views'), {
+      override: true,
+    })
+    expect(next.get('terrain')).toBe('coast')
+    expect(next.has('place')).toBe(false)
+    expect(next.get('sort')).toBe('views')
+  })
+  it('override=false 면 앞서 있던 지형·장소 필터를 그대로 둔다', () => {
+    const next = applyIntentToParams({ tags: [] }, sp('terrain=city&place=cafe'))
+    expect(next.get('terrain')).toBe('city')
+    expect(next.get('place')).toBe('cafe')
+  })
   it('preset 이 custom 이 아니게 바뀌면 metrics 를 지운다', () => {
     const out = applyIntentToParams(intent, sp('preset=custom&metrics=quiet,vibe'), {
       override: true,
