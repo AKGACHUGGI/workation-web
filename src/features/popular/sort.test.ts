@@ -61,12 +61,18 @@ describe('tagMatch', () => {
   it('빈 필터는 모두 통과', () => {
     expect(tagMatch({ terrain: ['coast'] }, [], [])).toBe(true)
   })
-  it('지형 하나라도 겹치면 통과', () => {
+  it('고른 지형을 모두 갖춰야 통과', () => {
     expect(tagMatch({ terrain: ['coast', 'mountain'] }, ['mountain'])).toBe(true)
+    expect(tagMatch({ terrain: ['coast', 'mountain'] }, ['coast', 'mountain'])).toBe(true)
+    expect(tagMatch({ terrain: ['coast'] }, ['coast', 'mountain'])).toBe(false)
     expect(tagMatch({ terrain: ['coast'] }, ['city'])).toBe(false)
   })
-  it('지형·장소 태그 구분 없이 OR', () => {
-    expect(tagMatch({ terrain: ['city'], placeTags: ['cafe'] }, ['coast'], ['cafe'])).toBe(true)
+  it('지형·장소 태그 구분 없이 AND', () => {
+    expect(tagMatch({ terrain: ['city'], placeTags: ['cafe'] }, ['coast'], ['cafe'])).toBe(false)
+    expect(tagMatch({ terrain: ['coast'], placeTags: ['cafe'] }, ['coast'], ['cafe'])).toBe(true)
+    expect(tagMatch({ terrain: ['coast'], placeTags: ['cafe'] }, ['coast'], ['cafe', 'food'])).toBe(
+      false,
+    )
     expect(tagMatch({ terrain: ['city'], placeTags: ['cafe'] }, [], ['surf'])).toBe(false)
   })
   it('placeTags 가 없으면 장소 태그 필터에 걸리지 않는다', () => {

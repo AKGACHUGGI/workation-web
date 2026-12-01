@@ -43,17 +43,16 @@ export function sortPopular(
 
 /**
  * 카테고리 필터 (지형 + 장소 태그). 아무것도 안 고르면 모두 통과,
- * 아니면 고른 태그 중 하나라도 있으면 통과 (지형·장소 구분 없이 OR)
+ * 아니면 고른 태그를 모두 갖춘 지역만 통과 (지형·장소 구분 없이 AND)
  */
 export function tagMatch(
   item: { terrain: Terrain[]; placeTags?: PlaceTag[] },
   terrains: Terrain[],
   places: PlaceTag[] = [],
 ): boolean {
-  if (terrains.length === 0 && places.length === 0) return true
+  const placeTags = item.placeTags ?? []
   return (
-    item.terrain.some((t) => terrains.includes(t)) ||
-    (item.placeTags ?? []).some((t) => places.includes(t))
+    terrains.every((t) => item.terrain.includes(t)) && places.every((t) => placeTags.includes(t))
   )
 }
 

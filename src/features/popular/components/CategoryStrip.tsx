@@ -7,7 +7,7 @@ import { usePlaceParam, useTerrainParam } from '@/features/popular/useTerrainPar
 const toggle = <T,>(list: T[], v: T) =>
   list.includes(v) ? list.filter((t) => t !== v) : [...list, v]
 
-/** 장소 태그 필터 (복수 토글, 고른 것 중 하나라도 있으면 통과). 활성 상태는 URL 에서 유도. */
+/** 장소 태그 필터 (복수 토글, 고른 것을 모두 갖춘 지역만 통과). 활성 상태는 URL 에서 유도. */
 export default function CategoryStrip() {
   const [terrain, setTerrain] = useTerrainParam()
   const [place, setPlace] = usePlaceParam()
