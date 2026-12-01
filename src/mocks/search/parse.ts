@@ -3,12 +3,12 @@ import type { SearchIntent } from '@/features/search/types'
 
 const FIXED: Record<string, SearchIntent> = {
   [SEARCH_EXAMPLES[0]]: {
-    month: '2025-11',
+    month: '2025-12',
     preset: 'quiet',
     terrain: ['coast'],
     traits: { quiet: true, lively: false, peer: false },
     tags: [
-      { axis: 'month', label: '11월' },
+      { axis: 'month', label: '12월' },
       { axis: 'preset', label: '조용한 곳' },
       { axis: 'terrain', label: '해안' },
     ],
