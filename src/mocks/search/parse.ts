@@ -3,32 +3,35 @@ import type { SearchIntent } from '@/features/search/types'
 
 const FIXED: Record<string, SearchIntent> = {
   [SEARCH_EXAMPLES[0]]: {
-    month: '2025-12',
     preset: 'quiet',
     terrain: ['coast'],
+    place: ['cafe', 'food'],
     traits: { quiet: true, lively: false, peer: false },
     tags: [
-      { axis: 'month', label: '12월' },
       { axis: 'preset', label: '조용한 곳' },
       { axis: 'terrain', label: '해안' },
+      { axis: 'place', label: '카페 많음' },
+      { axis: 'place', label: '음식점 많음' },
     ],
   },
   [SEARCH_EXAMPLES[1]]: {
+    preset: 'lively',
     terrain: ['coast'],
-    place: ['cafe'],
-    traits: { quiet: false, lively: false, peer: false },
+    peer: true,
+    traits: { quiet: false, lively: true, peer: true },
     tags: [
+      { axis: 'preset', label: '활기 있는 곳' },
       { axis: 'terrain', label: '해안' },
-      { axis: 'place', label: '카페 많음' },
+      { axis: 'peer', label: '또래' },
     ],
   },
   [SEARCH_EXAMPLES[2]]: {
     terrain: ['coast'],
-    place: ['food'],
+    stay: 'month',
     traits: { quiet: false, lively: false, peer: false },
     tags: [
       { axis: 'terrain', label: '해안' },
-      { axis: 'place', label: '음식점 많음' },
+      { axis: 'stay', label: '한 달' },
     ],
   },
   [DEMO_SENTENCE]: {
