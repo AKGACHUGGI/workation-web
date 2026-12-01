@@ -5,10 +5,10 @@ import type { PickCard } from '@/features/pick/usePick'
 const RANK_BADGE =
   'bg-bg-surface text-caption-xs text-text-primary shadow-float absolute top-3 left-3 rounded-full px-2.5 py-1 font-semibold'
 
-type HeroProps = { card: PickCard; href: string; onAdd: () => void }
+type HeroProps = { card: PickCard; href: string }
 
-/** 1위. 사진을 크게, 동 상세로 가는 링크와 동네 고르기에 담는 버튼 */
-export function PickHero({ card, href, onAdd }: HeroProps) {
+/** 1위. 사진을 크게, 동 상세로 가는 링크 */
+export function PickHero({ card, href }: HeroProps) {
   return (
     <article data-testid="pick-card" className="flex flex-col gap-4">
       <Link
@@ -36,14 +36,6 @@ export function PickHero({ card, href, onAdd }: HeroProps) {
           >
             자세히 보기
           </Link>
-          <button
-            type="button"
-            data-testid="pick-add-compare"
-            onClick={onAdd}
-            className="bg-brand-primary text-body-base text-text-on-brand hover:bg-brand-hover rounded-lg px-5 py-3 font-medium"
-          >
-            동네 고르기에 담기
-          </button>
         </div>
       </div>
     </article>

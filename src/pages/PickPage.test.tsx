@@ -1,7 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { readStoredDongs, writeStoredDongs } from '@/features/compare/storage'
 import { FIXTURE_DONGS } from '@/features/pick/__fixtures__/dongs'
 import type { FixtureDong } from '@/features/pick/__fixtures__/dongs'
 import type { PickEvent } from '@/features/pick'
@@ -76,9 +74,6 @@ function expectedIds(compareIds: string[] = []): string[] {
   return rankPicks(input, plan, dongs).ids
 }
 
-const compareAdds = (id: string) =>
-  getPickEvents().filter((e) => e.kind === 'compare_add' && e.target === id).length
-
 const render = () => renderWithRouter(<PickPage />, { route: '/pick' })
 
 describe('PickPage', () => {
@@ -124,41 +119,6 @@ describe('PickPage', () => {
     await waitFor(() => expect(screen.getAllByTestId('pick-card')).toHaveLength(2))
   })
 
-  it('담기를 누르면 비교 목록에 덧붙이고 compare_add 를 남긴다', async () => {
-    seedSearch()
-    const other = '1111111111'
-    writeStoredDongs([other])
-    const [top] = expectedIds([other])
-    render()
-    await userEvent.click(await screen.findByTestId('pick-add-compare'))
-    expect(readStoredDongs()).toEqual([other, top])
-    expect(compareAdds(top)).toBe(1)
-    expect(screen.getByTestId('location')).toHaveTextContent(/^\/pick$/)
-  })
-
-  it('이미 담긴 동이면 목록을 바꾸지 않는다', async () => {
-    seedSearch()
-    const [top] = expectedIds()
-    writeStoredDongs([top])
-    render()
-    await userEvent.click(await screen.findByTestId('pick-add-compare'))
-    expect(readStoredDongs()).toEqual([top])
-    expect(compareAdds(top)).toBe(0)
-  })
-
-  it('비교 목록이 3곳이면 담지 않는다', async () => {
-    seedSearch()
-    const [top] = expectedIds()
-    const full = FIXTURE_DONGS.map((d) => d.id)
-      .filter((id) => id !== top)
-      .slice(0, 3)
-    writeStoredDongs(full)
-    render()
-    await userEvent.click(await screen.findByTestId('pick-add-compare'))
-    expect(readStoredDongs()).toEqual(full)
-    expect(compareAdds(top)).toBe(0)
-  })
-
   it('추천이 0곳이면 안내를 보여 준다', async () => {
     seedSearch()
     fetchTier.mockImplementation(async (month: string) => tierResponse(month, []))
@@ -186,7 +146,7 @@ describe('PickPage', () => {
     ).toBeInTheDocument()
   })
 
-  it('1위 카드에만 자세히 보기와 담기 버튼이 있다', async () => {
+  it('1위 카드에만 자세히 보기가 있고 담기 버튼은 없다', async () => {
     seedSearch()
     const ids = expectedIds()
     render()
@@ -194,9 +154,9 @@ describe('PickPage', () => {
     const [first, ...rest] = screen.getAllByTestId('pick-card')
     const detail = within(first).getByRole('link', { name: '자세히 보기' })
     expect(detail).toHaveAttribute('href', `/dongs/${ids[0]}?month=2025-12`)
-    expect(within(first).getByRole('button', { name: '동네 고르기에 담기' })).toBeInTheDocument()
+    expect(within(first).queryByRole('button')).toBeNull()
     expect(screen.getAllByText('자세히 보기')).toHaveLength(1)
-    expect(screen.getAllByText('동네 고르기에 담기')).toHaveLength(1)
+    expect(screen.queryByText('동네 고르기에 담기')).toBeNull()
     rest.forEach((card, i) => {
       expect(within(card).queryByRole('button')).toBeNull()
       expect(within(card).queryByText('자세히 보기')).toBeNull()

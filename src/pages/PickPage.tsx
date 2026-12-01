@@ -1,9 +1,6 @@
 import PageContainer from '@/components/layout/PageContainer'
-import { useToast } from '@/components/ui/toast/useToast'
-import { MAX_COMPARE } from '@/features/compare/params'
-import { readStoredDongs, writeStoredDongs } from '@/features/compare/storage'
 import { monthLabel } from '@/features/metric/month'
-import { logFocus, usePick } from '@/features/pick'
+import { usePick } from '@/features/pick'
 import { PickHero, PickSideCard } from '@/features/pick/components/PickCards'
 import PickGuide from '@/features/pick/components/PickGuide'
 import PickSkeleton from '@/features/pick/components/PickSkeleton'
@@ -11,23 +8,6 @@ import PickSkeleton from '@/features/pick/components/PickSkeleton'
 /** W-10 딱 맞는 곳. 활동 기록으로 고른 행정동 3곳. 추천 이유·점수·등급·기록은 보여 주지 않는다 */
 export default function PickPage() {
   const view = usePick()
-  const { show } = useToast()
-
-  // 화면을 옮기지 않고 비교 목록에 덧붙인다 (설계 8.3절)
-  const addToCompare = (id: string) => {
-    const list = readStoredDongs()
-    if (list.includes(id)) {
-      show('이미 동네 고르기에 담긴 동네예요')
-      return
-    }
-    if (list.length >= MAX_COMPARE) {
-      show(`동네 고르기에는 ${MAX_COMPARE}곳까지 담을 수 있어요`)
-      return
-    }
-    writeStoredDongs([...list, id])
-    logFocus('compare_add', id)
-    show('동네 고르기에 담았어요')
-  }
 
   return (
     <PageContainer className="py-8">
@@ -56,7 +36,7 @@ export default function PickPage() {
               const href = `/dongs/${card.id}?month=${view.month}`
               return i === 0 ? (
                 <div key={card.id} className="col-span-2 row-span-2">
-                  <PickHero card={card} href={href} onAdd={() => addToCompare(card.id)} />
+                  <PickHero card={card} href={href} />
                 </div>
               ) : (
                 <PickSideCard key={card.id} card={card} rank={i + 1} href={href} />
