@@ -38,7 +38,7 @@ test.describe('W-01 탐색(홈) — mock, 지도 키 없음', () => {
 
   test('검색: 예시 칩 → 조건 태그 + URL, 태그 삭제 → 축 제거', async ({ page }) => {
     await page.goto('/')
-    await page.getByRole('button', { name: /11월에 조용한 해안/ }).click()
+    await page.getByRole('button', { name: /11월에 조용한 바닷가/ }).click()
     await expect(page.getByText('AI가 이해한 조건')).toBeVisible()
     await expect(page).toHaveURL(/month=2025-11/)
     await expect(page).toHaveURL(/preset=quiet/)

@@ -112,7 +112,7 @@ export default function SearchBar({ initial, pending, onSubmit }: Props) {
         type="search"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="예: 11월에 조용한 해안 동네에서 일하고 싶어요"
+        placeholder="예: 11월에 조용한 바닷가"
         aria-label="워케이션 검색"
         className="text-body-base text-text-primary placeholder:text-text-tertiary flex-1 bg-transparent outline-none!"
       />

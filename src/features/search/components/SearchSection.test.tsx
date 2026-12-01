@@ -41,7 +41,7 @@ function Harness() {
 describe('SearchSection', () => {
   it('예시 칩 클릭 → 조건 태그 + URL 반영', async () => {
     renderWithRouter(<Harness />, { route: '/' })
-    await userEvent.click(screen.getByRole('button', { name: /11월에 조용한 해안/ }))
+    await userEvent.click(screen.getByRole('button', { name: /11월에 조용한 바닷가/ }))
     await waitFor(() => expect(screen.getByText('AI가 이해한 조건')).toBeInTheDocument())
     expect(screen.getByRole('button', { name: '11월 삭제' })).toBeInTheDocument()
     // 태그(setIntent)와 URL(setSearchParams)은 같은 onSuccess 에서 바뀌지만, MemoryRouter 는 위치 변경을
@@ -53,7 +53,7 @@ describe('SearchSection', () => {
 
   it('태그 삭제 → 해당 축 제거, 조건 지우기 → 전부 제거', async () => {
     renderWithRouter(<Harness />, { route: '/' })
-    await userEvent.click(screen.getByRole('button', { name: /11월에 조용한 해안/ }))
+    await userEvent.click(screen.getByRole('button', { name: /11월에 조용한 바닷가/ }))
     await userEvent.click(await screen.findByRole('button', { name: '해안 삭제' }))
     expect(screen.getByTestId('location')).not.toHaveTextContent('terrain=')
     await userEvent.click(screen.getByRole('button', { name: '조건 지우기' }))
