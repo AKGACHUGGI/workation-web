@@ -3,6 +3,7 @@ import Modal from '@/components/ui/Modal'
 import Segmented from '@/components/ui/Segmented'
 import DongSearchList from '@/features/compare/components/DongSearchList'
 import TwinSuggestList from '@/features/compare/components/TwinSuggestList'
+import { MAX_COMPARE } from '@/features/compare/params'
 import type { QuieterTwin } from '@/features/dong/types'
 import type { TierItem } from '@/features/tier/types'
 
@@ -23,7 +24,7 @@ type Props = {
 
 const TITLE_ID = 'dong-picker-title'
 
-/** 동 추가 모달: 찾기 / 비슷한 동네 추천. 선택 즉시 추가되고 닫힌다 */
+/** 동 추가 모달: 찾기 / 비슷한 동네 추천. 선택 즉시 추가되고, 칸이 다 찰 때까지 열려 있다 */
 export default function DongPickerModal({
   open,
   onClose,
@@ -37,7 +38,9 @@ export default function DongPickerModal({
 
   const pick = (id: string) => {
     onPick(id)
-    onClose()
+    // 이어서 고를 수 있게 열어 두고, 이번 선택으로 칸이 다 차면 닫는다
+    const filled = selectedIds.includes(id) ? selectedIds.length : selectedIds.length + 1
+    if (filled >= MAX_COMPARE) onClose()
   }
 
   return (

@@ -82,8 +82,15 @@ describe('DongPickerModal', () => {
     expect(geojin).toHaveAttribute('aria-selected', 'true')
   })
 
-  it('선택하면 onPick(id) 후 닫힌다', async () => {
+  it('선택하면 onPick(id) 을 부르고, 칸이 남아 있으면 열려 있다', async () => {
     const { onPick, onClose } = setup()
+    await userEvent.click(screen.getByRole('option', { name: /연동/ }))
+    expect(onPick).toHaveBeenCalledWith('5011062000')
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('이번 선택으로 세 칸이 다 차면 닫힌다', async () => {
+    const { onPick, onClose } = setup(['5182025300', 't1'])
     await userEvent.click(screen.getByRole('option', { name: /연동/ }))
     expect(onPick).toHaveBeenCalledWith('5011062000')
     expect(onClose).toHaveBeenCalledTimes(1)
@@ -169,13 +176,13 @@ describe('DongPickerModal 추천 칩', () => {
     expect(screen.getAllByRole('option')).toHaveLength(2)
   })
 
-  it('추천 목록에서 고르면 onPick(id) 후 닫힌다', async () => {
+  it('추천 목록에서 고르면 onPick(id) 을 부르고 열려 있다', async () => {
     const { onPick, onClose } = setup(undefined, undefined, undefined, SUGGESTED)
     await userEvent.click(screen.getByRole('tab', { name: '추천' }))
     await userEvent.click(screen.getByRole('option', { name: /연동/ }))
     expect(onPick).toHaveBeenCalledTimes(1)
     expect(onPick).toHaveBeenCalledWith('5011062000')
-    expect(onClose).toHaveBeenCalledTimes(1)
+    expect(onClose).not.toHaveBeenCalled()
   })
 
   it('추천을 고른 채 suggestedIds 가 비면 칩이 사라지고 전체로 돌아간다', async () => {
